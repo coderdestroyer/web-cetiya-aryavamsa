@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
+
 export async function GET() {
   try {
     const supabase = await createClient()
 
-    // Test 1: Check Auth service connectivity
-    const authStart = Date.now()
+    // Test 1: Check Auth service connectivity using performance.now()
+    const authStart = performance.now()
     const { error: authError } = await supabase.auth.getSession()
-    const authLatency = Date.now() - authStart
+    const authLatency = Math.round(performance.now() - authStart)
 
     if (authError && authError.message.includes('API key')) {
       return NextResponse.json({
@@ -19,9 +20,9 @@ export async function GET() {
     }
 
     // Test 2: Check Database / PostgREST connectivity
-    const dbStart = Date.now()
+    const dbStart = performance.now()
     const { error: dbError } = await supabase.from('events').select('id').limit(1)
-    const dbLatency = Date.now() - dbStart
+    const dbLatency = Math.round(performance.now() - dbStart)
 
     const isDbConnected = !dbError || dbError.code === 'PGRST205' || dbError.code === '42P01' || dbError.message.includes('relation')
 
