@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* @import "tailwindcss";
 
 :root {
   --background: #ffffff;
@@ -23,4 +23,81 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+} */
+
+@import "tailwindcss";
+
+:root {
+  /* Latar Belakang & Teks Dasar (Warm Ivory & Charcoal khas Rumah Ibadah) */
+  --background: #FAF9F5;
+  --foreground: #1F2937;
+  
+  --surface: #FFFFFF;
+  --surface-muted: #F4EFE6;
+  --border-subtle: #E8E2D5;
+
+  /* 1. ROYAL BUDDHIST BLUE (Dari teks "CETIYA" & cincin dalam Roda Dhamma) */
+  --cetiya-blue: #13437D;             /* Warna utama tombol, navigasi, & teks cetiya */
+  --cetiya-blue-dark: #0D2D56;        /* Varian navy pekat untuk latar poster / header */
+  --cetiya-blue-light: #20589E;       /* Varian hover interaktif */
+
+  /* 2. RADIANT TEMPLE GOLD (Dari teks "ARYAVAMSA" & 8 Helai Daun Bodhi) */
+  --aryavamsa-gold: #C89B3C;          /* Emas utama untuk border, aksen lencana, & ikon */
+  --aryavamsa-gold-light: #F1C95E;    /* Kuning emas cerah untuk sorotan teks & CTA */
+  --aryavamsa-gold-dark: #A17621;     /* Emas tua berbobot untuk garis tepi */
+  --aryavamsa-gold-pale: #FAF0DC;     /* Emas lembut untuk latar kartu / pita pengumuman */
+
+  /* 3. BUDDHA BRONZE (Dari siluet Rupang Buddha meditasi di tengah logo) */
+  --buddha-bronze: #3A2315;           /* Warna cokelat perunggu hangat */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-subtle: var(--border-subtle);
+
+  /* Utility classes Tailwind: bg-cetiya-blue, text-aryavamsa-gold, border-aryavamsa-gold, dll */
+  --color-cetiya-blue: var(--cetiya-blue);
+  --color-cetiya-blue-dark: var(--cetiya-blue-dark);
+  --color-cetiya-blue-light: var(--cetiya-blue-light);
+
+  --color-aryavamsa-gold: var(--aryavamsa-gold);
+  --color-aryavamsa-gold-light: var(--aryavamsa-gold-light);
+  --color-aryavamsa-gold-dark: var(--aryavamsa-gold-dark);
+  --color-aryavamsa-gold-pale: var(--aryavamsa-gold-pale);
+
+  --color-buddha-bronze: var(--buddha-bronze);
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Mode Gelap: Menggunakan nuansa malam Royal Deep Blue khas wihara */
+    --background: #0B1E38;
+    --foreground: #F3F4F6;
+    
+    --surface: #102A4C;
+    --surface-muted: #16365F;
+    --border-subtle: #204A7D;
+
+    /* Pada mode gelap, aksen primer berpindah ke warna emas agar kontras & bercahaya */
+    --cetiya-blue: #F1C95E;
+    --cetiya-blue-dark: #C89B3C;
+    --cetiya-blue-light: #FFE082;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, Arial, Helvetica, sans-serif);
+}
+
+h1, h2, h3, h4, .font-serif {
+  font-family: var(--font-serif, Georgia, serif);
 }

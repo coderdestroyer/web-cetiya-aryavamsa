@@ -20,8 +20,7 @@ export async function GET() {
 
     // Test 2: Check Database / PostgREST connectivity
     const dbStart = Date.now()
-    // Even if no tables are created yet, hitting Supabase returns empty or table not found (valid connection)
-    const { error: dbError } = await supabase.from('_ping').select('*').limit(1)
+    const { error: dbError } = await supabase.from('events').select('id').limit(1)
     const dbLatency = Date.now() - dbStart
 
     const isDbConnected = !dbError || dbError.code === 'PGRST205' || dbError.code === '42P01' || dbError.message.includes('relation')

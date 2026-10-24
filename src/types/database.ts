@@ -42,6 +42,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       events: {
         Row: {
@@ -92,6 +93,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       posts: {
         Row: {
@@ -136,6 +138,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       galleries: {
         Row: {
@@ -171,6 +174,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       gallery_images: {
         Row: {
@@ -197,6 +201,7 @@ export interface Database {
           display_order?: number
           created_at?: string
         }
+        Relationships: []
       }
       donation_campaigns: {
         Row: {
@@ -241,6 +246,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       payment_methods: {
         Row: {
@@ -279,6 +285,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       donations: {
         Row: {
@@ -338,6 +345,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       donation_verifications: {
         Row: {
@@ -367,6 +375,7 @@ export interface Database {
           notes?: string | null
           created_at?: string
         }
+        Relationships: []
       }
       financial_categories: {
         Row: {
@@ -390,6 +399,7 @@ export interface Database {
           description?: string | null
           created_at?: string
         }
+        Relationships: []
       }
       financial_transactions: {
         Row: {
@@ -434,6 +444,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       audit_logs: {
         Row: {
@@ -466,7 +477,14 @@ export interface Database {
           ip_address?: string | null
           created_at?: string
         }
+        Relationships: []
       }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
     }
   }
 }

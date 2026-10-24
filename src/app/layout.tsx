@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cetiya Aryavamsa — Pusat Informasi, Kebaktian & Dana Paramita",
+  title: "Cetiya Aryavamsa",
   description: "Portal resmi Cetiya Aryavamsa. Informasi kegiatan puja bakti, berita umat, dokumentasi kegiatan, dan penyaluran dana paramita yang transparan.",
   icons: {
     icon: "/logo.jpeg",
