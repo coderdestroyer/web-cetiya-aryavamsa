@@ -23,8 +23,8 @@ const highlightEvents: EventItem[] = [
     timeText: '09:00 - 11:00 WIB',
     location: 'Dhammasala Utama Cetiya Aryavamsa',
     image: '/images/kegiatan_puja_bakti.jpg',
-    description: 'Pelafalan paritta suci, meditasi bimbingan, dan dhammadesana oleh Bhikkhu Sangha / Pandita.',
-    badgeColor: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20',
+    description: 'Pelafalan paritta suci, meditasi bimbingan, dan pembabaran Dhamma oleh Bhikkhu Sangha / Pandita.',
+    badgeColor: 'bg-aryavamsa-gold-pale text-buddha-bronze border-aryavamsa-gold/30',
   },
   {
     id: '2',
@@ -34,8 +34,8 @@ const highlightEvents: EventItem[] = [
     timeText: '09:00 - 10:30 WIB',
     location: 'Ruang Kelas Arya Dhamma',
     image: '/images/sekolah_minggu.jpg',
-    description: 'Pembelajaran budi pekerti, kisah Jataka, dan kreativitas nilai-nilai luhur bagi generasi muda.',
-    badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
+    description: 'Pembelajaran budi pekerti luhur, kisah Jataka inspiratif, dan kreativitas nilai-nilai kebajikan.',
+    badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   },
   {
     id: '3',
@@ -45,34 +45,34 @@ const highlightEvents: EventItem[] = [
     timeText: '19:30 - 21:00 WIB',
     location: 'Ruang Meditasi Hening',
     image: '/images/dana_paramita.jpg',
-    description: 'Praktik Vipassana Bhavana bersama untuk melatih kesadaran penuh dan ketenangan batin dalam keseharian.',
-    badgeColor: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20',
+    description: 'Praktik Vipassana Bhavana bersama untuk melatih ketenangan batin dan kesadaran penuh dalam keseharian.',
+    badgeColor: 'bg-blue-50 text-cetiya-blue-dark border-blue-200',
   },
 ]
 
 export function EventsSection() {
   return (
-    <section id="kegiatan" className="py-16 md:py-24 border-t border-zinc-200/70 dark:border-zinc-800/70 bg-zinc-50/50 dark:bg-zinc-950/50">
+    <section id="kegiatan" className="py-16 md:py-24 border-t border-border-subtle bg-surface-muted/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-12 gap-4">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold tracking-wide uppercase border border-amber-500/20">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              Jadwal & Agenda
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-aryavamsa-gold-pale text-buddha-bronze text-xs font-sans font-semibold tracking-wide uppercase border border-aryavamsa-gold/30">
+              <Sparkles className="w-3.5 h-3.5 text-aryavamsa-gold" />
+              Jadwal & Agenda Kebaktian
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-cetiya-blue-dark">
               Kegiatan & Informasi Cetiya
             </h2>
-            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
-              Jadwal kebaktian, pembinaan moral, dan pembinaan batin yang terbuka untuk seluruh umat dan simpatisan.
+            <p className="font-sans text-sm sm:text-base text-foreground/80">
+              Jadwal kebaktian, pembinaan moralitas, dan kelas Dhamma yang terbuka hangat untuk seluruh umat dan simpatisan.
             </p>
           </div>
 
           <Link
             href="/kegiatan"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors shrink-0 group"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-cetiya-blue hover:text-cetiya-blue-light transition-colors shrink-0 group font-sans"
           >
             <span>Semua Kegiatan</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -80,14 +80,14 @@ export function EventsSection() {
         </div>
 
         {/* Events Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 font-sans">
           {highlightEvents.map((event) => (
             <article
               key={event.id}
-              className="group flex flex-col rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-background shadow-sm hover:shadow-xl hover:border-amber-500/30 transition-all duration-300"
+              className="group flex flex-col rounded-2xl overflow-hidden border border-border-subtle bg-surface shadow-xs hover:shadow-xl hover:border-aryavamsa-gold/60 transition-all duration-300"
             >
               {/* Event Image */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
                 <Image
                   src={event.image}
                   alt={event.title}
@@ -96,7 +96,7 @@ export function EventsSection() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
                 <div className="absolute top-3 left-3">
-                  <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border backdrop-blur-md bg-white/80 dark:bg-black/70 ${event.badgeColor}`}>
+                  <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border shadow-2xs backdrop-blur-md ${event.badgeColor}`}>
                     {event.category}
                   </span>
                 </div>
@@ -104,27 +104,27 @@ export function EventsSection() {
 
               {/* Event Content */}
               <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between space-y-4">
-                <div className="space-y-2.5">
-                  <h3 className="text-lg font-semibold text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors line-clamp-1">
+                <div className="space-y-2">
+                  <h3 className="font-serif text-lg font-bold text-cetiya-blue-dark group-hover:text-aryavamsa-gold-dark transition-colors line-clamp-1">
                     {event.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
+                  <p className="text-xs sm:text-sm text-foreground/75 line-clamp-2 leading-relaxed">
                     {event.description}
                   </p>
                 </div>
 
                 {/* Event Schedule Info */}
-                <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 space-y-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="pt-3.5 border-t border-border-subtle space-y-2 text-xs text-foreground/70">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <Calendar className="w-4 h-4 text-aryavamsa-gold shrink-0" />
                     <span className="font-medium text-foreground">{event.dayText}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    <Clock className="w-4 h-4 text-zinc-400 shrink-0" />
                     <span>{event.timeText}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />
                     <span className="truncate">{event.location}</span>
                   </div>
                 </div>
