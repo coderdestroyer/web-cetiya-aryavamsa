@@ -1,42 +1,77 @@
 'use client'
 
-import { Suspense, useActionState } from 'react'
+import { Suspense, useState, useActionState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { loginAction } from '@/lib/auth/actions'
-import { LogIn, ArrowLeft, AlertCircle, Lock, Mail, Loader2 } from 'lucide-react'
+import { LogIn, ArrowLeft, AlertCircle, Lock, Mail, Loader2, Eye, EyeOff, ShieldCheck, Sparkles } from 'lucide-react'
 
 function LoginForm() {
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirectTo') || '/dashboard'
 
   const [state, formAction, isPending] = useActionState(loginAction, null)
+  const [showPassword, setShowPassword] = useState(false)
 
   return (
-    <div className="mt-8 bg-background border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-xl backdrop-blur-sm">
+    <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-xl shadow-aryavamsa-gold/5 relative overflow-hidden transition-all duration-300 hover:border-aryavamsa-gold/40 font-sans">
+      {/* Subtle warm decorative background glow */}
+      <div className="absolute -top-12 -right-12 w-32 h-32 bg-aryavamsa-gold/10 rounded-full blur-2xl pointer-events-none" />
+
+      {/* Back Button as Icon in the Top-Left Corner of the Box */}
+      <Link
+        href="/"
+        className="absolute top-4 left-4 sm:top-5 sm:left-5 p-2 rounded-xl text-foreground/60 hover:text-cetiya-blue hover:bg-surface-muted border border-border-subtle/50 hover:border-border-subtle transition-all cursor-pointer shadow-2xs group"
+        title="Kembali ke Beranda Cetiya"
+        aria-label="Kembali ke Beranda Cetiya"
+      >
+        <ArrowLeft className="w-4 h-4 text-aryavamsa-gold-dark group-hover:text-cetiya-blue group-hover:-translate-x-0.5 transition-transform" />
+      </Link>
+
+      {/* Centered Cetiya Branding & Header */}
+      <div className="flex flex-col items-center text-center space-y-2 mb-6 pt-1">
+        <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-aryavamsa-gold/40 shadow-sm bg-surface">
+          <Image
+            src="/logo.jpeg"
+            alt="Logo Cetiya Aryavamsa"
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-cetiya-blue-dark">
+          Masuk ke Akun
+        </h1>
+        <p className="text-xs sm:text-sm text-foreground/75 max-w-xs leading-relaxed">
+          Akses layanan donasi, riwayat kebajikan, dan kegiatan cetiya.
+        </p>
+      </div>
+
       {/* Error Alert */}
       {state && !state.success && (
-        <div className="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 flex items-start gap-3 text-xs text-rose-800 dark:text-rose-300">
-          <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-          <span>{state.message}</span>
+        <div className="mb-5 p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-xs text-rose-800 animate-in fade-in">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <span className="leading-relaxed">{state.message}</span>
         </div>
       )}
 
-      <form action={formAction} className="space-y-4">
+      {/* Login Form Inputs */}
+      <form action={formAction} className="space-y-4 font-sans">
         <input type="hidden" name="redirectTo" value={redirectTo} />
 
         {/* Email Field */}
         <div className="space-y-1.5">
           <label
             htmlFor="email"
-            className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+            className="block text-xs font-semibold text-buddha-bronze"
           >
             Alamat Email
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
-              <Mail className="w-4 h-4" />
+              <Mail className="w-4 h-4 text-aryavamsa-gold-dark" />
             </div>
             <input
               id="email"
@@ -45,11 +80,11 @@ function LoginForm() {
               autoComplete="email"
               required
               placeholder="nama@email.com"
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all placeholder:text-zinc-400"
+              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border-subtle bg-surface-muted/30 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-aryavamsa-gold/25 focus:border-aryavamsa-gold transition-all placeholder:text-zinc-400"
             />
           </div>
           {state?.errors?.email && (
-            <p className="text-[11px] text-rose-600 dark:text-rose-400">
+            <p className="text-[11px] text-rose-600 font-medium">
               {state.errors.email[0]}
             </p>
           )}
@@ -60,27 +95,35 @@ function LoginForm() {
           <div className="flex items-center justify-between">
             <label
               htmlFor="password"
-              className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+              className="block text-xs font-semibold text-buddha-bronze"
             >
               Kata Sandi
             </label>
           </div>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
-              <Lock className="w-4 h-4" />
+              <Lock className="w-4 h-4 text-aryavamsa-gold-dark" />
             </div>
             <input
               id="password"
               name="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
               placeholder="••••••••"
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all placeholder:text-zinc-400"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border-subtle bg-surface-muted/30 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-aryavamsa-gold/25 focus:border-aryavamsa-gold transition-all placeholder:text-zinc-400"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-foreground cursor-pointer"
+              aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
           {state?.errors?.password && (
-            <p className="text-[11px] text-rose-600 dark:text-rose-400">
+            <p className="text-[11px] text-rose-600 font-medium">
               {state.errors.password[0]}
             </p>
           )}
@@ -91,13 +134,16 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 active:bg-amber-800 shadow-md shadow-amber-600/20 disabled:opacity-50 transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-cetiya-blue hover:bg-cetiya-blue-light active:bg-cetiya-blue-dark shadow-sm shadow-cetiya-blue/25 disabled:opacity-60 transition-all cursor-pointer active:scale-98"
           >
             {isPending ? (
-              <span>Sedang memproses...</span>
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                <span>Memproses Masuk...</span>
+              </>
             ) : (
               <>
-                <LogIn className="w-4 h-4" />
+                <LogIn className="w-4 h-4 text-aryavamsa-gold-light" />
                 <span>Masuk ke Akun</span>
               </>
             )}
@@ -106,13 +152,13 @@ function LoginForm() {
       </form>
 
       {/* Registration Notice */}
-      <div className="mt-6 pt-6 border-t border-zinc-100 dark:border-zinc-800/80 text-center text-xs text-zinc-500 dark:text-zinc-400">
-        Belum memiliki akun?{' '}
+      <div className="mt-6 pt-5 border-t border-border-subtle text-center text-xs text-foreground/75 font-sans">
+        Belum memiliki akun umat?{' '}
         <Link
           href="/register"
-          className="font-semibold text-amber-600 dark:text-amber-400 hover:underline"
+          className="font-semibold text-aryavamsa-gold-dark hover:text-cetiya-blue underline-offset-2 hover:underline transition-colors"
         >
-          Daftar sebagai Umat
+          Daftar sebagai Umat Baru
         </Link>
       </div>
     </div>
@@ -121,8 +167,8 @@ function LoginForm() {
 
 function LoginFormFallback() {
   return (
-    <div className="mt-8 bg-background border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center py-12 gap-3 text-zinc-400">
-      <Loader2 className="w-6 h-6 animate-spin text-amber-600" />
+    <div className="bg-surface border border-border-subtle rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center py-16 gap-3 text-foreground/60 font-sans">
+      <Loader2 className="w-6 h-6 animate-spin text-aryavamsa-gold" />
       <span className="text-xs">Memuat formulir masuk...</span>
     </div>
   )
@@ -130,39 +176,12 @@ function LoginFormFallback() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-gradient-to-b from-zinc-50 via-white to-amber-50/20 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 text-foreground">
-      {/* Top back link */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md px-4 mb-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-xs font-medium text-zinc-500 hover:text-foreground transition-colors group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-          <span>Kembali ke Beranda Cetiya</span>
-        </Link>
-      </div>
+    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-background text-foreground relative overflow-hidden font-sans">
+      {/* Background ambient warm gold aura */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-aryavamsa-gold/10 blur-[130px] rounded-full pointer-events-none -z-10" />
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md px-4">
-        {/* Header Branding */}
-        <div className="text-center space-y-2">
-          <div className="inline-block relative w-16 h-16 rounded-full overflow-hidden border-2 border-amber-500/30 shadow-md">
-            <Image
-              src="/logo.jpeg"
-              alt="Logo Cetiya Aryavamsa"
-              fill
-              className="object-cover"
-              priority
-            />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Masuk ke Akun
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-            Portal Umat & Pengurus Cetiya Aryavamsa
-          </p>
-        </div>
-
-        {/* Wrapped with Suspense to resolve Next.js blocking-prerender-client-hook */}
+        {/* Wrapped with Suspense to resolve Next.js prerender requirement */}
         <Suspense fallback={<LoginFormFallback />}>
           <LoginForm />
         </Suspense>
