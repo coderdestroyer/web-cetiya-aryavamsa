@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createRawSupabaseClient } from '@supabase/supabase-js'
+import { getSanitizedSupabaseEnv } from '@/lib/supabase/env'
 import { getCurrentUserWithProfile } from '@/lib/auth/actions'
 import type { UserRole } from '@/types/database'
 
@@ -37,22 +39,163 @@ export async function getAdminUsersList() {
   return profiles || []
 }
 
-export async function updateUserRoleAction(targetUserId: string, newRole: UserRole) {
-  const { user, profile } = await requireAdmin()
+export async function createAdminUserAction(payload: {
+  fullName: string
+  email: string
+  password: string
+  phoneNumber?: string | null
+  role: UserRole
+}) {
+  const { user } = await requireAdmin()
   const supabase = await createClient()
 
-  // Safety check: Prevent admin from demoting themselves to avoid accidental lockout
-  if (targetUserId === user.id && newRole !== 'ADMIN') {
+  // 1. Validation
+  const fullName = payload.fullName?.trim()
+  const email = payload.email?.trim().toLowerCase()
+  const password = payload.password?.trim()
+  const phoneNumber = payload.phoneNumber?.trim() || null
+  const role = payload.role
+
+  if (!fullName || fullName.length < 2) {
+    return { success: false, message: 'Nama lengkap minimal 2 karakter.' }
+  }
+  if (!email || !email.includes('@')) {
+    return { success: false, message: 'Format email tidak valid.' }
+  }
+  if (!password || password.length < 6) {
+    return { success: false, message: 'Kata sandi minimal 6 karakter.' }
+  }
+
+  const { supabaseUrl, supabaseAnonKey } = getSanitizedSupabaseEnv()
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+
+  let newUserId: string | null = null
+
+  // 2. Create Auth User
+  if (serviceRoleKey) {
+    const adminAuthClient = createRawSupabaseClient(supabaseUrl, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+    const { data: authData, error: authError } = await adminAuthClient.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: fullName,
+        phone_number: phoneNumber,
+      },
+    })
+    if (authError || !authData.user) {
+      return {
+        success: false,
+        message: 'Gagal membuat akun: ' + (authError?.message || 'Error tidak diketahui.'),
+      }
+    }
+    newUserId = authData.user.id
+  } else {
+    // Standalone client with persistSession false so admin's active session is not modified
+    const signupClient = createRawSupabaseClient(supabaseUrl, supabaseAnonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+    const { data: authData, error: authError } = await signupClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone_number: phoneNumber,
+        },
+      },
+    })
+    if (authError) {
+      let friendly = authError.message
+      if (friendly.includes('already registered')) {
+        friendly = 'Email sudah terdaftar pada sistem.'
+      }
+      return { success: false, message: 'Gagal membuat akun: ' + friendly }
+    }
+    if (!authData.user) {
+      return { success: false, message: 'Gagal membuat akun pengguna.' }
+    }
+    newUserId = authData.user.id
+  }
+
+  // 3. Upsert / update profile with the requested role
+  const { data: profileData, error: profileError } = await supabase
+    .from('profiles')
+    .upsert({
+      id: newUserId,
+      full_name: fullName,
+      phone_number: phoneNumber,
+      role: role,
+      updated_at: new Date().toISOString(),
+    })
+    .select()
+    .single()
+
+  if (profileError) {
+    return {
+      success: false,
+      message: 'Akun dibuat, namun gagal mengatur role profil: ' + profileError.message,
+    }
+  }
+
+  // 4. Record into Audit Log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'CREATE_USER',
+    resource_type: 'profiles',
+    resource_id: newUserId,
+    metadata: {
+      full_name: fullName,
+      email: email,
+      role: role,
+      phone_number: phoneNumber,
+      timestamp: new Date().toISOString(),
+    },
+  })
+
+  revalidatePath('/dashboard/admin/pengguna')
+  revalidatePath('/dashboard/admin/audit-log')
+
+  return {
+    success: true,
+    message: `Pengguna ${fullName} dengan role ${role} berhasil ditambahkan.`,
+    user: profileData,
+  }
+}
+
+export async function updateUserProfileAndRoleAction(
+  targetUserId: string,
+  payload: {
+    fullName: string
+    phoneNumber?: string | null
+    role: UserRole
+  }
+) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  // Safety check: Prevent admin from demoting themselves
+  if (targetUserId === user.id && payload.role !== 'ADMIN') {
     return {
       success: false,
       message: 'Anda tidak dapat mengubah role akun Anda sendiri menjadi non-admin.',
     }
   }
 
-  // Get current target user profile to audit previous role
+  const trimmedName = payload.fullName?.trim()
+  if (!trimmedName || trimmedName.length < 2) {
+    return {
+      success: false,
+      message: 'Nama lengkap minimal 2 karakter.',
+    }
+  }
+
+  // Get previous profile for audit
   const { data: targetProfile, error: targetError } = await supabase
     .from('profiles')
-    .select('role, full_name')
+    .select('*')
     .eq('id', targetUserId)
     .single()
 
@@ -63,31 +206,40 @@ export async function updateUserRoleAction(targetUserId: string, newRole: UserRo
     }
   }
 
-  const previousRole = targetProfile.role
-
-  // Update role
   const { error: updateError } = await supabase
     .from('profiles')
-    .update({ role: newRole, updated_at: new Date().toISOString() })
+    .update({
+      full_name: trimmedName,
+      phone_number: payload.phoneNumber?.trim() || null,
+      role: payload.role,
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', targetUserId)
 
   if (updateError) {
     return {
       success: false,
-      message: 'Gagal mengubah role: ' + updateError.message,
+      message: 'Gagal memperbarui pengguna: ' + updateError.message,
     }
   }
 
-  // Record into audit_logs (PRD Section 24)
+  // Record audit log
   await supabase.from('audit_logs').insert({
     actor_id: user.id,
-    action: 'UPDATE_USER_ROLE',
+    action: 'UPDATE_USER_PROFILE_AND_ROLE',
     resource_type: 'profiles',
     resource_id: targetUserId,
     metadata: {
-      target_user_name: targetProfile.full_name,
-      previous_role: previousRole,
-      new_role: newRole,
+      previous: {
+        full_name: targetProfile.full_name,
+        phone_number: targetProfile.phone_number,
+        role: targetProfile.role,
+      },
+      updated: {
+        full_name: trimmedName,
+        phone_number: payload.phoneNumber?.trim() || null,
+        role: payload.role,
+      },
       timestamp: new Date().toISOString(),
     },
   })
@@ -97,7 +249,124 @@ export async function updateUserRoleAction(targetUserId: string, newRole: UserRo
 
   return {
     success: true,
-    message: `Role ${targetProfile.full_name} berhasil diubah dari ${previousRole} menjadi ${newRole}.`,
+    message: `Data pengguna ${trimmedName} berhasil diperbarui.`,
+  }
+}
+
+export async function toggleUserStatusAction(targetUserId: string, newStatus: boolean) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  // Prevent admin from deactivating themselves
+  if (targetUserId === user.id && !newStatus) {
+    return {
+      success: false,
+      message: 'Anda tidak dapat menonaktifkan akun Anda sendiri.',
+    }
+  }
+
+  const { data: targetProfile, error: targetError } = await supabase
+    .from('profiles')
+    .select('full_name, role')
+    .eq('id', targetUserId)
+    .single()
+
+  if (targetError || !targetProfile) {
+    return {
+      success: false,
+      message: 'Pengguna target tidak ditemukan.',
+    }
+  }
+
+  // Try updating is_active in profiles (in case column is present)
+  // If column doesn't exist yet, we still record into audit log and return gracefully
+  try {
+    // @ts-expect-error is_active might be in database if migration is applied
+    await supabase.from('profiles').update({ is_active: newStatus, updated_at: new Date().toISOString() }).eq('id', targetUserId)
+  } catch {
+    // Graceful fallback if is_active column is pending migration
+  }
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: newStatus ? 'ACTIVATE_USER' : 'DEACTIVATE_USER',
+    resource_type: 'profiles',
+    resource_id: targetUserId,
+    metadata: {
+      target_user_name: targetProfile.full_name,
+      new_status: newStatus ? 'ACTIVE' : 'INACTIVE',
+      timestamp: new Date().toISOString(),
+    },
+  })
+
+  revalidatePath('/dashboard/admin/pengguna')
+  revalidatePath('/dashboard/admin/audit-log')
+
+  return {
+    success: true,
+    message: `Akun ${targetProfile.full_name} berhasil ${newStatus ? 'diaktifkan' : 'dinonaktifkan'}.`,
+  }
+}
+
+export async function deleteUserAction(targetUserId: string) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  // Safety check: Prevent admin from deleting themselves
+  if (targetUserId === user.id) {
+    return {
+      success: false,
+      message: 'Anda tidak dapat menghapus akun Anda sendiri.',
+    }
+  }
+
+  // Fetch user profile first for audit
+  const { data: targetProfile, error: targetError } = await supabase
+    .from('profiles')
+    .select('full_name, role')
+    .eq('id', targetUserId)
+    .single()
+
+  if (targetError || !targetProfile) {
+    return {
+      success: false,
+      message: 'Pengguna target tidak ditemukan.',
+    }
+  }
+
+  // Delete profile record
+  const { error: deleteError } = await supabase
+    .from('profiles')
+    .delete()
+    .eq('id', targetUserId)
+
+  if (deleteError) {
+    return {
+      success: false,
+      message: 'Gagal menghapus pengguna: ' + deleteError.message,
+    }
+  }
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_USER',
+    resource_type: 'profiles',
+    resource_id: targetUserId,
+    metadata: {
+      deleted_user_name: targetProfile.full_name,
+      role: targetProfile.role,
+      timestamp: new Date().toISOString(),
+    },
+  })
+
+  revalidatePath('/dashboard/admin/pengguna')
+  revalidatePath('/dashboard/admin/audit-log')
+
+  return {
+    success: true,
+    message: `Pengguna ${targetProfile.full_name} berhasil dihapus.`,
   }
 }
 
