@@ -78,7 +78,7 @@ export function ConfirmModal({
       maxWidth="sm"
       showCloseButton={!isLoading}
     >
-      <div className="text-center space-y-3 sm:space-y-4">
+      <div className="text-center space-y-3 sm:space-y-4 pt-1 sm:pt-2">
         {/* Icon */}
         <div
           className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full mx-auto flex items-center justify-center ${styles.iconBox}`}

@@ -55,6 +55,8 @@ export function Modal({
     xl: 'max-w-xl',
   }[maxWidth]
 
+  const hasHeader = Boolean(title || icon)
+
   return (
     <div
       role="dialog"
@@ -66,40 +68,59 @@ export function Modal({
         className={`relative w-full ${maxWidthClasses} bg-surface rounded-2xl sm:rounded-3xl border border-border-subtle shadow-2xl p-5 sm:p-6 animate-in zoom-in-95 duration-150 my-auto`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header if title or icon provided */}
-        {(title || icon || showCloseButton) && (
-          <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-border-subtle gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              {icon && <div className="shrink-0">{icon}</div>}
-              <div className="min-w-0">
-                {title && (
-                  <h3 className="font-serif text-base sm:text-lg font-bold text-foreground truncate">
-                    {title}
-                  </h3>
-                )}
-                {description && (
-                  <p className="text-[11px] sm:text-xs text-foreground/60 truncate">
-                    {description}
-                  </p>
-                )}
+        {/* If modal has title/icon: render formal top header bar */}
+        {hasHeader ? (
+          <>
+            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-border-subtle gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {icon && <div className="shrink-0">{icon}</div>}
+                <div className="min-w-0">
+                  {title && (
+                    <h3 className="font-serif text-base sm:text-lg font-bold text-foreground truncate">
+                      {title}
+                    </h3>
+                  )}
+                  {description && (
+                    <p className="text-[11px] sm:text-xs text-foreground/60 truncate">
+                      {description}
+                    </p>
+                  )}
+                </div>
               </div>
+
+              {showCloseButton && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-foreground hover:bg-surface-muted transition-colors cursor-pointer shrink-0"
+                  aria-label="Tutup jendela modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
+            {/* Modal Body with top padding */}
+            <div className="pt-3 sm:pt-4">{children}</div>
+          </>
+        ) : (
+          <>
+            {/* If no formal header: place close button cleanly in the top-right corner */}
             {showCloseButton && (
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-foreground hover:bg-surface-muted transition-colors cursor-pointer shrink-0"
+                className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 p-1.5 rounded-lg text-zinc-400 hover:text-foreground hover:bg-surface-muted transition-colors cursor-pointer z-10"
                 aria-label="Tutup jendela modal"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
-          </div>
-        )}
 
-        {/* Modal Body */}
-        <div className="pt-3 sm:pt-4">{children}</div>
+            {/* Modal Body */}
+            <div>{children}</div>
+          </>
+        )}
       </div>
     </div>
   )
