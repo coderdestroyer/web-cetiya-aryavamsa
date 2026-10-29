@@ -50,6 +50,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="#tentang" className="text-foreground/75 hover:text-cetiya-blue transition-colors">
+                  Tentang Cetiya
+                </Link>
+              </li>
+              <li>
                 <Link href="#kegiatan" className="text-foreground/75 hover:text-cetiya-blue transition-colors">
                   Jadwal Puja Bakti
                 </Link>
@@ -57,6 +62,11 @@ export function Footer() {
               <li>
                 <Link href="#program-dana" className="text-foreground/75 hover:text-cetiya-blue transition-colors">
                   Program Dana Paramita
+                </Link>
+              </li>
+              <li>
+                <Link href="#berita" className="text-foreground/75 hover:text-cetiya-blue transition-colors">
+                  Warta & Berita
                 </Link>
               </li>
               <li>

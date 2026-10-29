@@ -1,90 +1,121 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Calendar, Heart, MapPin, Clock } from 'lucide-react'
+import { Calendar, Heart, MapPin, Clock, Sparkles, ChevronRight, ShieldCheck } from 'lucide-react'
 
 export function HeroSection() {
   return (
-    <section id="beranda" className="relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-24 bg-background">
-      {/* Background ambient warm gold glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-aryavamsa-gold/10 blur-[140px] rounded-full pointer-events-none" />
+    <section id="beranda" className="relative overflow-hidden pt-8 pb-16 md:pt-14 md:pb-24 bg-background">
+      {/* Background ambient warm gold & soft light glows */}
+      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[380px] bg-aryavamsa-gold/10 blur-[130px] rounded-full pointer-events-none -z-10" />
+      <div className="absolute top-1/2 right-10 w-[300px] h-[300px] bg-aryavamsa-gold-pale/50 blur-[100px] rounded-full pointer-events-none -z-10" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           
-          {/* Left Column: Minimalist Text Content */}
-          <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-aryavamsa-gold-pale text-buddha-bronze border border-aryavamsa-gold/35 text-xs font-sans font-semibold tracking-wide uppercase shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-aryavamsa-gold" />
-              Namo Buddhaya &bull; Selamat Datang di Cetiya Aryavamsa
+          {/* Left Column: Clean & Bright Serene Message */}
+          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+            {/* Pill Tag */}
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-aryavamsa-gold-pale/90 text-buddha-bronze border border-aryavamsa-gold/30 text-xs font-sans font-semibold tracking-wide uppercase shadow-2xs">
+              <Sparkles className="w-3.5 h-3.5 text-aryavamsa-gold fill-aryavamsa-gold/30 shrink-0" />
+              <span>Namo Buddhaya &bull; Selamat Datang di Cetiya Aryavamsa</span>
             </div>
 
+            {/* Main Headline */}
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-cetiya-blue-dark leading-[1.18]">
               Ruang Hening Merawat{' '}
-              <span className="text-aryavamsa-gold">Kebijaksanaan</span> & Batin
+              <span className="text-aryavamsa-gold-dark underline decoration-aryavamsa-gold/40 decoration-wavy decoration-1 underline-offset-6">
+                Kebijaksanaan
+              </span>{' '}
+              & Batin yang Damai
             </h1>
 
-            <p className="font-sans text-base sm:text-lg text-foreground/80 max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
-              Cetiya Aryavamsa hadir sebagai wadah spiritual yang teduh untuk pelaksanaan puja bakti, latihan meditasi, pembelajaran Dhamma, serta ladang kebajikan bersama.
+            {/* Subheading */}
+            <p className="font-sans text-base sm:text-lg text-foreground/85 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+              Cetiya Aryavamsa hadir sebagai wadah spiritual yang teduh dan ramah untuk pelaksanaan puja bakti, meditasi kesadaran penuh, pendalaman Dhamma, serta ladang penanaman kebajikan bersama.
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2 font-sans">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1 font-sans">
               <Link
                 href="#kegiatan"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-cetiya-blue hover:bg-cetiya-blue-light text-white font-medium text-sm transition-all shadow-sm shadow-cetiya-blue/20"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-cetiya-blue hover:bg-cetiya-blue-light text-white font-medium text-sm transition-all shadow-sm shadow-cetiya-blue/20 hover:shadow-md active:scale-98"
               >
                 <Calendar className="w-4 h-4 text-aryavamsa-gold-light" />
                 <span>Jadwal Kebaktian Rutin</span>
+                <ChevronRight className="w-4 h-4 opacity-75" />
               </Link>
               <Link
                 href="#program-dana"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-surface hover:bg-surface-muted text-cetiya-blue border border-border-subtle hover:border-aryavamsa-gold font-medium text-sm transition-all shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-surface hover:bg-surface-muted text-cetiya-blue-dark border border-border-subtle hover:border-aryavamsa-gold font-medium text-sm transition-all shadow-2xs hover:shadow-xs active:scale-98"
               >
-                <Heart className="w-4 h-4 text-aryavamsa-gold" />
+                <Heart className="w-4 h-4 text-aryavamsa-gold fill-aryavamsa-gold/20" />
                 <span>Program Dana Paramita</span>
               </Link>
             </div>
 
             {/* Quick Micro-Info Pills */}
-            <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs font-sans text-foreground/70 border-t border-border-subtle">
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-aryavamsa-gold shrink-0" />
-                <span>Puja Bakti Rutin: <strong>Minggu 09.00 WIB</strong></span>
+            <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs font-sans text-foreground/75 border-t border-border-subtle">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-full bg-aryavamsa-gold-pale flex items-center justify-center border border-aryavamsa-gold/30">
+                  <Clock className="w-3.5 h-3.5 text-aryavamsa-gold-dark shrink-0" />
+                </div>
+                <span>Puja Bakti: <strong>Setiap Minggu 09.00 WIB</strong></span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-aryavamsa-gold shrink-0" />
-                <span>Dhammasala Cetiya Aryavamsa</span>
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-full bg-aryavamsa-gold-pale flex items-center justify-center border border-aryavamsa-gold/30">
+                  <MapPin className="w-3.5 h-3.5 text-aryavamsa-gold-dark shrink-0" />
+                </div>
+                <span>Dhammasala Utama Cetiya Aryavamsa</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-full bg-emerald-50 flex items-center justify-center border border-emerald-200">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                </div>
+                <span>Terbuka untuk Umum & Simpatisan</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Hero Image Preview & Caption */}
-          <div className="lg:col-span-6">
-            <div className="relative group rounded-3xl overflow-hidden border-2 border-aryavamsa-gold/30 shadow-xl bg-surface transition-all duration-300 hover:border-aryavamsa-gold/50">
-              {/* Aspect Ratio Container */}
-              <div className="relative aspect-[16/10] w-full bg-surface-muted">
+          {/* Right Column: Hero Image with Clean Luminous Light Frame */}
+          <div className="lg:col-span-5">
+            <div className="relative group p-2.5 rounded-3xl bg-surface border-2 border-aryavamsa-gold/30 shadow-lg transition-all duration-300 hover:border-aryavamsa-gold/60 hover:shadow-xl">
+              {/* Image Container with crisp presentation */}
+              <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full rounded-2xl overflow-hidden bg-surface-muted">
                 <Image
                   src="/images/cetiya_hero.jpg"
                   alt="Dhammasala Utama Cetiya Aryavamsa"
                   fill
-                  className="object-cover group-hover:scale-102 transition-transform duration-700 ease-out"
+                  className="object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
                   priority
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  sizes="(max-width: 768px) 100vw, 45vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-cetiya-blue-dark/85 via-cetiya-blue-dark/25 to-transparent" />
+                
+                {/* Subtle soft gradient only at the very bottom edge for text readability */}
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-buddha-bronze/70 via-buddha-bronze/30 to-transparent" />
+                
+                {/* Floating Top Badge */}
+                <div className="absolute top-3.5 left-3.5">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/90 backdrop-blur-md text-cetiya-blue-dark border border-aryavamsa-gold/30 text-[11px] font-sans font-semibold shadow-xs">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    Dhammasala Utama
+                  </span>
+                </div>
+
+                {/* Overlaid Image Description & Caption */}
+                <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 text-white">
+                  <h3 className="font-serif text-base sm:text-lg font-bold tracking-tight text-white drop-shadow-xs">
+                    Altar Sakyamuni Buddha
+                  </h3>
+                  <p className="font-sans text-xs text-zinc-100 mt-0.5 line-clamp-1 font-normal">
+                    Pusat puja bakti, meditasi batin, dan pelafalan paritta suci.
+                  </p>
+                </div>
               </div>
 
-              {/* Overlaid Image Description & Caption */}
-              <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-white backdrop-blur-[2px]">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/20 backdrop-blur-md text-[10px] font-sans font-semibold tracking-wider uppercase text-aryavamsa-gold-light mb-1.5">
-                  Dhammasala Utama
-                </div>
-                <h3 className="font-serif text-lg sm:text-xl font-bold tracking-tight text-white">
-                  Altar Sakyamuni Buddha Cetiya Aryavamsa
-                </h3>
-                <p className="font-sans text-xs sm:text-sm text-zinc-100 mt-1 line-clamp-2 font-normal leading-relaxed">
-                  Ruang sakral yang damai untuk puja bakti, pelafalan paritta suci, serta latihan meditasi hening umat.
-                </p>
+              {/* Light Sub-Card Footer */}
+              <div className="pt-3 px-2 pb-1 flex items-center justify-between text-xs font-sans text-foreground/75">
+                <span className="font-medium text-buddha-bronze">Suasana Teduh & Sakral</span>
+                <span className="text-aryavamsa-gold-dark font-semibold">Kapitalisasi 120 Umat</span>
               </div>
             </div>
           </div>

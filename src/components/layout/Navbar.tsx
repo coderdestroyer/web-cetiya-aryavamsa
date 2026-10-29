@@ -10,10 +10,11 @@ export function Navbar() {
 
   const navLinks = [
     { label: 'Beranda', href: '#beranda' },
+    { label: 'Tentang Cetiya', href: '#tentang' },
     { label: 'Kegiatan', href: '#kegiatan' },
     { label: 'Program Dana', href: '#program-dana' },
+    { label: 'Berita', href: '#berita' },
     { label: 'Galeri', href: '#galeri' },
-    { label: 'Tentang Cetiya', href: '#tentang' },
   ]
 
   return (
