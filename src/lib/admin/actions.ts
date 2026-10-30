@@ -637,15 +637,54 @@ export async function savePaymentMethodAction(formData: FormData) {
   const accountHolder = (formData.get('accountHolder') as string)?.trim()
   const accountNumber = (formData.get('accountNumber') as string)?.trim()
   const instructions = (formData.get('instructions') as string)?.trim() || null
-  const qrImageUrl = (formData.get('qrImageUrl') as string)?.trim() || null
   const isActive = formData.get('isActive') === 'true'
 
+  // QRIS Image upload handling
+  let qrImageUrl: string | null = (formData.get('existingQrImageUrl') as string)?.trim() || null
+  const qrImageFile = formData.get('qrImageFile') as File | null
+
+  if (qrImageFile && qrImageFile.size > 0 && qrImageFile.name) {
+    try {
+      if (!qrImageFile.type.startsWith('image/')) {
+        return { success: false, message: 'File QRIS harus berupa gambar (JPG, PNG, WebP).' }
+      }
+      if (qrImageFile.size > 5 * 1024 * 1024) {
+        return { success: false, message: 'Ukuran file gambar QRIS maksimal 5MB.' }
+      }
+
+      const fileExt = qrImageFile.name.split('.').pop() || 'png'
+      const fileName = `qris/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('content-media')
+        .upload(fileName, qrImageFile, {
+          contentType: qrImageFile.type,
+          upsert: false,
+        })
+
+      if (uploadError) {
+        console.warn('Storage upload error for QRIS, fallback to base64:', uploadError.message)
+        const arrayBuffer = await qrImageFile.arrayBuffer()
+        const base64 = Buffer.from(arrayBuffer).toString('base64')
+        qrImageUrl = `data:${qrImageFile.type};base64,${base64}`
+      } else if (uploadData?.path) {
+        const { data: publicUrlData } = supabase.storage
+          .from('content-media')
+          .getPublicUrl(uploadData.path)
+        qrImageUrl = publicUrlData.publicUrl
+      }
+    } catch (uploadErr) {
+      console.error('QRIS Upload exception:', uploadErr)
+      return { success: false, message: 'Gagal mengunggah file gambar QRIS.' }
+    }
+  }
+
   if (!bankName || !accountHolder || !accountNumber) {
-    return { success: false, message: 'Nama bank, nama pemilik, dan nomor rekening wajib diisi.' }
+    return { success: false, message: 'Nama bank/metode, nama pemilik, dan nomor rekening wajib diisi.' }
   }
 
   if (id) {
-    const { error } = await supabase
+    const { data: updatedMethod, error } = await supabase
       .from('payment_methods')
       .update({
         bank_name: bankName,
@@ -657,6 +696,8 @@ export async function savePaymentMethodAction(formData: FormData) {
         updated_at: new Date().toISOString(),
       })
       .eq('id', id)
+      .select()
+      .single()
 
     if (error) {
       return { success: false, message: 'Gagal memperbarui rekening: ' + error.message }
@@ -669,15 +710,27 @@ export async function savePaymentMethodAction(formData: FormData) {
       resource_id: id,
       metadata: { bank_name: bankName, account_number: accountNumber },
     })
+
+    revalidatePath('/dashboard/admin/metode-pembayaran')
+    revalidatePath('/#program-dana')
+    return {
+      success: true,
+      message: `Metode pembayaran ${bankName} berhasil diperbarui.`,
+      method: updatedMethod,
+    }
   } else {
-    const { error } = await supabase.from('payment_methods').insert({
-      bank_name: bankName,
-      account_holder: accountHolder,
-      account_number: accountNumber,
-      instructions,
-      qr_image_url: qrImageUrl,
-      is_active: isActive,
-    })
+    const { data: newMethod, error } = await supabase
+      .from('payment_methods')
+      .insert({
+        bank_name: bankName,
+        account_holder: accountHolder,
+        account_number: accountNumber,
+        instructions,
+        qr_image_url: qrImageUrl,
+        is_active: isActive,
+      })
+      .select()
+      .single()
 
     if (error) {
       return { success: false, message: 'Gagal menambahkan rekening: ' + error.message }
@@ -687,13 +740,18 @@ export async function savePaymentMethodAction(formData: FormData) {
       actor_id: user.id,
       action: 'CREATE_PAYMENT_METHOD',
       resource_type: 'payment_methods',
+      resource_id: newMethod.id,
       metadata: { bank_name: bankName, account_number: accountNumber },
     })
-  }
 
-  revalidatePath('/dashboard/admin/metode-pembayaran')
-  revalidatePath('/#program-dana')
-  return { success: true, message: 'Metode pembayaran berhasil disimpan.' }
+    revalidatePath('/dashboard/admin/metode-pembayaran')
+    revalidatePath('/#program-dana')
+    return {
+      success: true,
+      message: `Metode pembayaran ${bankName} berhasil ditambahkan.`,
+      method: newMethod,
+    }
+  }
 }
 
 export async function togglePaymentMethodStatusAction(id: string, currentStatus: boolean) {
@@ -718,7 +776,57 @@ export async function togglePaymentMethodStatusAction(id: string, currentStatus:
   })
 
   revalidatePath('/dashboard/admin/metode-pembayaran')
+  revalidatePath('/#program-dana')
   return { success: true, message: 'Status metode pembayaran berhasil diperbarui.' }
+}
+
+export async function deletePaymentMethodAction(id: string) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  const { data: method, error: fetchError } = await supabase
+    .from('payment_methods')
+    .select('id, bank_name, account_number')
+    .eq('id', id)
+    .single()
+
+  if (fetchError || !method) {
+    return { success: false, message: 'Metode pembayaran tidak ditemukan.' }
+  }
+
+  // Check if donations exist with this payment method
+  const { count } = await supabase
+    .from('donations')
+    .select('*', { count: 'exact', head: true })
+    .eq('payment_method_id', id)
+
+  if (count && count > 0) {
+    return {
+      success: false,
+      message: `Metode pembayaran "${method.bank_name}" tidak dapat dihapus karena sudah digunakan dalam ${count} transaksi donasi umat. Silakan nonaktifkan status rekening sebagai gantinya demi arsip pembukuan.`,
+    }
+  }
+
+  const { error: deleteError } = await supabase
+    .from('payment_methods')
+    .delete()
+    .eq('id', id)
+
+  if (deleteError) {
+    return { success: false, message: 'Gagal menghapus metode pembayaran: ' + deleteError.message }
+  }
+
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_PAYMENT_METHOD',
+    resource_type: 'payment_methods',
+    resource_id: id,
+    metadata: { bank_name: method.bank_name, account_number: method.account_number },
+  })
+
+  revalidatePath('/dashboard/admin/metode-pembayaran')
+  revalidatePath('/#program-dana')
+  return { success: true, message: `Metode pembayaran ${method.bank_name} berhasil dihapus.` }
 }
 
 // ==============================================================================
