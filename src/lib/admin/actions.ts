@@ -837,10 +837,39 @@ export async function deletePaymentMethodAction(id: string) {
 // 4. AUDIT LOGS
 // ==============================================================================
 
-export async function getAdminAuditLogsList(limit: number = 50) {
+export interface EnrichedAuditLogRow {
+  id: string
+  actor_id: string | null
+  action: string
+  resource_type: string
+  resource_id: string | null
+  metadata: any
+  ip_address: string | null
+  created_at: string
+  actor?: {
+    full_name: string
+    role: string
+  } | null
+}
+
+export async function getAdminAuditLogsList(limit: number = 500): Promise<EnrichedAuditLogRow[]> {
   await requireAdmin()
   const supabase = await createClient()
 
+  // 1. Auto Drop: Otomatis hapus riwayat log yang usianya sudah melewati 1 bulan (30 hari)
+  const oneMonthAgo = new Date()
+  oneMonthAgo.setDate(oneMonthAgo.getDate() - 30)
+
+  try {
+    await (supabase as any)
+      .from('audit_logs')
+      .delete()
+      .lt('created_at', oneMonthAgo.toISOString())
+  } catch (cleanErr) {
+    console.warn('Auto cleanup audit logs warning:', cleanErr)
+  }
+
+  // 2. Ambil data log aktif dalam siklus retensi 1 bulan
   const { data: logs, error } = await supabase
     .from('audit_logs')
     .select(`
@@ -860,7 +889,75 @@ export async function getAdminAuditLogsList(limit: number = 50) {
     throw new Error('Gagal mengambil audit log: ' + error.message)
   }
 
-  return logs || []
+  if (!logs || logs.length === 0) {
+    return []
+  }
+
+  // 3. Mengambil nama & peran aktor pelaku untuk tampilan yang informatif
+  const actorIds = Array.from(new Set(logs.map((l) => l.actor_id).filter(Boolean))) as string[]
+  const actorMap: Record<string, { full_name: string; role: string }> = {}
+
+  if (actorIds.length > 0) {
+    const { data: actors } = await supabase
+      .from('profiles')
+      .select('id, full_name, role')
+      .in('id', actorIds)
+
+    if (actors) {
+      actors.forEach((act) => {
+        actorMap[act.id] = { full_name: act.full_name, role: act.role }
+      })
+    }
+  }
+
+  return logs.map((l) => ({
+    ...l,
+    actor: l.actor_id && actorMap[l.actor_id] ? actorMap[l.actor_id] : null,
+  }))
+}
+
+export async function cleanupExpiredAuditLogsAction() {
+  await requireAdmin()
+  const supabase = await createClient()
+
+  const oneMonthAgo = new Date()
+  oneMonthAgo.setDate(oneMonthAgo.getDate() - 30)
+
+  try {
+    // Jalankan stored procedure jika tersedia
+    const { data: rpcCount, error: rpcError } = await (supabase as any).rpc('clean_expired_audit_logs')
+
+    if (!rpcError && typeof rpcCount === 'number') {
+      revalidatePath('/dashboard/admin/audit-log')
+      return {
+        success: true,
+        message: `Siklus retensi dijalankan: ${rpcCount} log yang berusia lebih dari 1 bulan berhasil dihapus otomatis.`,
+        deletedCount: rpcCount,
+      }
+    }
+
+    // Fallback: hapus langsung via client query
+    const { count: deletedCount, error: deleteError } = await (supabase as any)
+      .from('audit_logs')
+      .delete({ count: 'exact' })
+      .lt('created_at', oneMonthAgo.toISOString())
+
+    if (deleteError) {
+      return { success: false, message: 'Gagal membersihkan audit log: ' + deleteError.message }
+    }
+
+    revalidatePath('/dashboard/admin/audit-log')
+    return {
+      success: true,
+      message: `Siklus retensi dijalankan: ${deletedCount ?? 0} log yang berusia lebih dari 1 bulan berhasil dibersihkan.`,
+      deletedCount: deletedCount ?? 0,
+    }
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : 'Terjadi kendala saat pembersihan audit log.',
+    }
+  }
 }
 
 // ==============================================================================
