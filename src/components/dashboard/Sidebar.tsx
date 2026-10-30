@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -73,6 +73,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
       icon: CalendarDays,
       roles: ['MUDA_MUDI', 'ADMIN'],
       items: [
+        { label: 'Pusat Konten', href: '/dashboard/konten', icon: LayoutDashboard },
         { label: 'Kelola Kegiatan', href: '/dashboard/konten/kegiatan', icon: CalendarDays },
         { label: 'Kelola Berita & Warta', href: '/dashboard/konten/berita', icon: Newspaper },
         { label: 'Kelola Galeri Foto', href: '/dashboard/konten/galeri', icon: ImageIcon },
@@ -110,12 +111,36 @@ export function Sidebar({ user, profile }: SidebarProps) {
     (group) => !group.roles || group.roles.includes(role)
   )
 
+  // Collect all known navigation hrefs to resolve longest/closest matching route
+  const allNavHrefs = useMemo(() => {
+    const hrefs = ['/dashboard']
+    allowedGroups.forEach((group) => {
+      group.items.forEach((item) => {
+        hrefs.push(item.href)
+      })
+    })
+    return hrefs
+  }, [allowedGroups])
+
   // Strict route matching helper to prevent unwanted cross-highlighting
   const isItemActive = (href: string) => {
-    if (href === '/dashboard') {
-      return pathname === '/dashboard'
+    // Exact match is always active
+    if (pathname === href) {
+      return true
     }
-    return pathname === href || pathname.startsWith(href + '/')
+
+    // Only allow prefix match if this href is the closest/longest match among all sidebar items
+    if (pathname.startsWith(href + '/')) {
+      const hasMoreSpecificMatch = allNavHrefs.some(
+        (otherHref) =>
+          otherHref !== href &&
+          otherHref.length > href.length &&
+          (pathname === otherHref || pathname.startsWith(otherHref + '/'))
+      )
+      return !hasMoreSpecificMatch
+    }
+
+    return false
   }
 
   const isGroupActive = (items: NavItem[]) => {
