@@ -400,7 +400,49 @@ export async function saveCampaignAction(formData: FormData) {
   const targetAmountStr = formData.get('targetAmount') as string | null
   const targetAmount = targetAmountStr ? parseFloat(targetAmountStr) : null
   const isActive = formData.get('isActive') === 'true'
-  const imageUrl = (formData.get('imageUrl') as string)?.trim() || null
+
+  // Image handling: can be uploaded file (File) or existing string url
+  let imageUrl: string | null = (formData.get('existingImageUrl') as string)?.trim() || null
+  const imageFile = formData.get('imageFile') as File | null
+
+  if (imageFile && imageFile.size > 0 && imageFile.name) {
+    try {
+      // Validate file type
+      if (!imageFile.type.startsWith('image/')) {
+        return { success: false, message: 'File cover harus berupa gambar (JPG, PNG, WebP).' }
+      }
+      // Validate file size (max 5MB)
+      if (imageFile.size > 5 * 1024 * 1024) {
+        return { success: false, message: 'Ukuran file gambar maksimal 5MB.' }
+      }
+
+      const fileExt = imageFile.name.split('.').pop() || 'jpg'
+      const fileName = `campaigns/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('content-media')
+        .upload(fileName, imageFile, {
+          contentType: imageFile.type,
+          upsert: false,
+        })
+
+      if (uploadError) {
+        console.warn('Storage upload error, falling back to base64 or previous image:', uploadError.message)
+        // If storage bucket is not configured, fallback to data URL for seamless dev
+        const arrayBuffer = await imageFile.arrayBuffer()
+        const base64 = Buffer.from(arrayBuffer).toString('base64')
+        imageUrl = `data:${imageFile.type};base64,${base64}`
+      } else if (uploadData?.path) {
+        const { data: publicUrlData } = supabase.storage
+          .from('content-media')
+          .getPublicUrl(uploadData.path)
+        imageUrl = publicUrlData.publicUrl
+      }
+    } catch (uploadErr) {
+      console.error('Upload exception:', uploadErr)
+      return { success: false, message: 'Gagal mengunggah file gambar cover.' }
+    }
+  }
 
   if (!title) {
     return { success: false, message: 'Judul program donasi wajib diisi.' }
@@ -414,7 +456,7 @@ export async function saveCampaignAction(formData: FormData) {
 
   if (id) {
     // Update existing campaign
-    const { error } = await supabase
+    const { data: updatedCampaign, error } = await supabase
       .from('donation_campaigns')
       .update({
         title,
@@ -426,6 +468,8 @@ export async function saveCampaignAction(formData: FormData) {
         updated_at: new Date().toISOString(),
       })
       .eq('id', id)
+      .select()
+      .single()
 
     if (error) {
       return { success: false, message: 'Gagal memperbarui program: ' + error.message }
@@ -439,17 +483,29 @@ export async function saveCampaignAction(formData: FormData) {
       resource_id: id,
       metadata: { title, target_amount: targetAmount, is_active: isActive },
     })
+
+    revalidatePath('/dashboard/admin/program-donasi')
+    revalidatePath('/#program-dana')
+    return {
+      success: true,
+      message: `Program donasi "${title}" berhasil diperbarui.`,
+      campaign: updatedCampaign,
+    }
   } else {
     // Create new campaign
-    const { error } = await supabase.from('donation_campaigns').insert({
-      title,
-      slug,
-      description,
-      target_amount: targetAmount,
-      current_amount: 0,
-      is_active: isActive,
-      image_url: imageUrl,
-    })
+    const { data: newCampaign, error } = await supabase
+      .from('donation_campaigns')
+      .insert({
+        title,
+        slug,
+        description,
+        target_amount: targetAmount,
+        current_amount: 0,
+        is_active: isActive,
+        image_url: imageUrl,
+      })
+      .select()
+      .single()
 
     if (error) {
       return { success: false, message: 'Gagal membuat program baru: ' + error.message }
@@ -460,13 +516,18 @@ export async function saveCampaignAction(formData: FormData) {
       actor_id: user.id,
       action: 'CREATE_CAMPAIGN',
       resource_type: 'donation_campaigns',
+      resource_id: newCampaign.id,
       metadata: { title, target_amount: targetAmount },
     })
-  }
 
-  revalidatePath('/dashboard/admin/program-donasi')
-  revalidatePath('/#program-dana')
-  return { success: true, message: 'Program donasi berhasil disimpan.' }
+    revalidatePath('/dashboard/admin/program-donasi')
+    revalidatePath('/#program-dana')
+    return {
+      success: true,
+      message: `Program donasi "${title}" berhasil ditambahkan.`,
+      campaign: newCampaign,
+    }
+  }
 }
 
 export async function toggleCampaignStatusAction(id: string, currentStatus: boolean) {
@@ -492,7 +553,59 @@ export async function toggleCampaignStatusAction(id: string, currentStatus: bool
 
   revalidatePath('/dashboard/admin/program-donasi')
   revalidatePath('/#program-dana')
-  return { success: true, message: 'Status program berhasil diubah.' }
+  return { success: true, message: 'Status visibilitas program berhasil diperbarui.' }
+}
+
+export async function deleteCampaignAction(id: string) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  // 1. Fetch campaign first to check if donations are attached
+  const { data: campaign, error: fetchError } = await supabase
+    .from('donation_campaigns')
+    .select('id, title, current_amount')
+    .eq('id', id)
+    .single()
+
+  if (fetchError || !campaign) {
+    return { success: false, message: 'Program donasi tidak ditemukan.' }
+  }
+
+  // 2. Check if donations exist for this campaign
+  const { count } = await supabase
+    .from('donations')
+    .select('*', { count: 'exact', head: true })
+    .eq('campaign_id', id)
+
+  if (count && count > 0) {
+    return {
+      success: false,
+      message: `Tidak dapat menghapus program "${campaign.title}" karena sudah memiliki ${count} riwayat transaksi donasi umat. Silakan nonaktifkan visibilitas program sebagai gantinya.`,
+    }
+  }
+
+  // 3. Delete campaign
+  const { error: deleteError } = await supabase
+    .from('donation_campaigns')
+    .delete()
+    .eq('id', id)
+
+  if (deleteError) {
+    return { success: false, message: 'Gagal menghapus program: ' + deleteError.message }
+  }
+
+  // 4. Record into Audit Log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_CAMPAIGN',
+    resource_type: 'donation_campaigns',
+    resource_id: id,
+    metadata: { title: campaign.title, timestamp: new Date().toISOString() },
+  })
+
+  revalidatePath('/dashboard/admin/program-donasi')
+  revalidatePath('/#program-dana')
+  return { success: true, message: `Program donasi "${campaign.title}" berhasil dihapus.` }
 }
 
 // ==============================================================================
