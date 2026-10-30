@@ -7,6 +7,10 @@ import { createClient as createRawSupabaseClient } from '@supabase/supabase-js'
 import { getSanitizedSupabaseEnv } from '@/lib/supabase/env'
 import { getCurrentUserWithProfile } from '@/lib/auth/actions'
 import type { UserRole } from '@/types/database'
+import {
+  type WebsiteSettingItem,
+  DEFAULT_WEBSITE_SETTINGS,
+} from '@/lib/settings/constants'
 
 /**
  * Helper to enforce that only ADMIN can execute admin actions
@@ -857,4 +861,199 @@ export async function getAdminAuditLogsList(limit: number = 50) {
   }
 
   return logs || []
+}
+
+// ==============================================================================
+// 5. WEBSITE SETTINGS & GENERAL INFO
+// ==============================================================================
+
+export async function getWebsiteSettingsList(): Promise<Record<string, WebsiteSettingItem>> {
+  const supabase = await createClient()
+
+  const result: Record<string, WebsiteSettingItem> = { ...DEFAULT_WEBSITE_SETTINGS }
+
+  try {
+    const { data: dbSettings, error } = await (supabase as any)
+      .from('website_settings')
+      .select('*')
+
+    if (!error && Array.isArray(dbSettings) && dbSettings.length > 0) {
+      dbSettings.forEach((item: any) => {
+        result[item.key] = {
+          key: item.key,
+          value: item.value,
+          category: (item.category as 'general' | 'contact' | 'social') || 'general',
+          description: item.description || result[item.key]?.description,
+          updated_at: item.updated_at,
+        }
+      })
+    }
+  } catch (err) {
+    console.warn('Could not query website_settings table, using default settings:', err)
+  }
+
+  return result
+}
+
+export async function saveWebsiteSettingAction(payload: {
+  key: string
+  value: string
+  category?: 'general' | 'contact' | 'social'
+  description?: string
+}) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  const trimmedKey = payload.key?.trim()
+  const trimmedValue = payload.value?.trim() ?? ''
+  const category = payload.category || 'general'
+  const description = payload.description?.trim() || null
+
+  if (!trimmedKey) {
+    return { success: false, message: 'Kunci (key) pengaturan wajib diisi.' }
+  }
+
+  // Try updating or inserting into website_settings
+  try {
+    const { error: upsertError } = await (supabase as any)
+      .from('website_settings')
+      .upsert({
+        key: trimmedKey,
+        value: trimmedValue,
+        category,
+        description,
+        updated_at: new Date().toISOString(),
+      })
+
+    if (upsertError) {
+      // If table is missing, return friendly guidance to run migration 03
+      if (upsertError.code === 'PGRST205' || upsertError.message.includes('relation') || upsertError.message.includes('cache')) {
+        return {
+          success: false,
+          message: 'Tabel website_settings belum tersedia di database Supabase. Silakan jalankan file migrasi schemas/03_website_settings.sql di Supabase SQL Editor.',
+        }
+      }
+      return { success: false, message: 'Gagal menyimpan pengaturan: ' + upsertError.message }
+    }
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : 'Terjadi kesalahan sistem saat menyimpan pengaturan.',
+    }
+  }
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'UPDATE_WEBSITE_SETTING',
+    resource_type: 'website_settings',
+    resource_id: trimmedKey,
+    metadata: { key: trimmedKey, value: trimmedValue, category },
+  })
+
+  revalidatePath('/dashboard/admin/pengaturan')
+  revalidatePath('/')
+  revalidatePath('/dashboard')
+
+  return {
+    success: true,
+    message: `Pengaturan "${trimmedKey}" berhasil diperbarui.`,
+    setting: {
+      key: trimmedKey,
+      value: trimmedValue,
+      category,
+      description,
+      updated_at: new Date().toISOString(),
+    },
+  }
+}
+
+export async function saveMultipleWebsiteSettingsAction(entries: {
+  key: string
+  value: string
+  category?: 'general' | 'contact' | 'social'
+  description?: string
+}[]) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  const rowsToUpsert = entries.map((e) => ({
+    key: e.key.trim(),
+    value: e.value?.trim() ?? '',
+    category: e.category || 'general',
+    description: e.description?.trim() || null,
+    updated_at: new Date().toISOString(),
+  }))
+
+  try {
+    const { error: upsertError } = await (supabase as any)
+      .from('website_settings')
+      .upsert(rowsToUpsert)
+
+    if (upsertError) {
+      if (upsertError.code === 'PGRST205' || upsertError.message.includes('relation') || upsertError.message.includes('cache')) {
+        return {
+          success: false,
+          message: 'Tabel website_settings belum tersedia di database. Mohon eksekusi schemas/03_website_settings.sql di Supabase SQL Editor.',
+        }
+      }
+      return { success: false, message: 'Gagal memperbarui pengaturan: ' + upsertError.message }
+    }
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : 'Terjadi kesalahan sistem.',
+    }
+  }
+
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'BATCH_UPDATE_WEBSITE_SETTINGS',
+    resource_type: 'website_settings',
+    metadata: { count: entries.length, keys: entries.map((e) => e.key) },
+  })
+
+  revalidatePath('/dashboard/admin/pengaturan')
+  revalidatePath('/')
+  revalidatePath('/dashboard')
+
+  return {
+    success: true,
+    message: 'Seluruh pengaturan umum website Cetiya berhasil diperbarui.',
+  }
+}
+
+export async function deleteWebsiteSettingAction(key: string) {
+  const { user } = await requireAdmin()
+  const supabase = await createClient()
+
+  // Prevent deleting critical keys that are essential for website operation
+  const criticalKeys = ['temple_name', 'address', 'phone_number', 'email']
+  if (criticalKeys.includes(key)) {
+    return {
+      success: false,
+      message: `Kunci "${key}" merupakan parameter esensial sistem dan tidak boleh dihapus. Anda hanya dapat mengubah isinya.`,
+    }
+  }
+
+  const { error: deleteError } = await (supabase as any)
+    .from('website_settings')
+    .delete()
+    .eq('key', key)
+
+  if (deleteError) {
+    return { success: false, message: 'Gagal menghapus pengaturan: ' + deleteError.message }
+  }
+
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_WEBSITE_SETTING',
+    resource_type: 'website_settings',
+    resource_id: key,
+    metadata: { key },
+  })
+
+  revalidatePath('/dashboard/admin/pengaturan')
+  revalidatePath('/')
+  return { success: true, message: `Pengaturan "${key}" berhasil dihapus.` }
 }
