@@ -12,6 +12,7 @@ import {
   FileCheck,
   Clock,
   ShieldCheck,
+  History,
 } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -200,17 +201,6 @@ export default async function ContentDashboardPage() {
             </div>
           </Link>
         </div>
-      </div>
-
-      {/* Guidelines Accordion / Box for Muda-Mudi */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-border-subtle shadow-xs space-y-2">
-        <div className="flex items-center gap-2 text-xs font-bold text-buddha-bronze">
-          <ShieldCheck className="w-4 h-4 text-aryavamsa-gold-dark" />
-          <span>Panduan Etika Publikasi Sesuai PRD</span>
-        </div>
-        <p className="text-xs text-foreground/75 leading-relaxed">
-          Sebagai pengurus konten (Role <strong>MUDA_MUDI</strong> & <strong>ADMIN</strong>), pastikan materi foto beresolusi jelas, narasi berita bernuansa damai dan santun, serta jadwal kegiatan telah dikonfirmasi bersama pengurus harian sebelum dialihkan statusnya ke <code>PUBLISHED</code>.
-        </p>
       </div>
     </div>
   )

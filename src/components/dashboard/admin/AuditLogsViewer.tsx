@@ -33,7 +33,7 @@ const ITEMS_PER_PAGE = 20
 export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
   const [logs, setLogs] = useState<EnrichedAuditLogRow[]>(initialLogs)
   const [search, setSearch] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState<'ALL' | 'ROLE' | 'FINANCE' | 'SYSTEM'>('ALL')
+  const [categoryFilter, setCategoryFilter] = useState<'ALL' | 'ROLE' | 'FINANCE' | 'CONTENT' | 'SYSTEM'>('ALL')
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedLog, setSelectedLog] = useState<EnrichedAuditLogRow | null>(null)
   const [copiedJson, setCopiedJson] = useState(false)
@@ -73,6 +73,14 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
           actionName.includes('DONATION') ||
           actionName.includes('PAYMENT') ||
           actionName.includes('CAMPAIGN')
+      } else if (categoryFilter === 'CONTENT') {
+        matchesCategory =
+          actionName.includes('EVENT') ||
+          actionName.includes('POST') ||
+          actionName.includes('GALLERY') ||
+          resourceType.includes('event') ||
+          resourceType.includes('post') ||
+          resourceType.includes('gall')
       } else if (categoryFilter === 'SYSTEM') {
         matchesCategory =
           actionName.includes('SETTING') ||
@@ -98,7 +106,7 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
     setCurrentPage(1)
   }
 
-  const handleCategoryChange = (cat: 'ALL' | 'ROLE' | 'FINANCE' | 'SYSTEM') => {
+  const handleCategoryChange = (cat: 'ALL' | 'ROLE' | 'FINANCE' | 'CONTENT' | 'SYSTEM') => {
     setCategoryFilter(cat)
     setCurrentPage(1)
   }
@@ -167,6 +175,24 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
     if (action.includes('SETTING')) {
       return {
         style: 'bg-blue-50 text-cetiya-blue border-blue-200',
+        label: action,
+      }
+    }
+    if (action.includes('EVENT')) {
+      return {
+        style: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        label: action,
+      }
+    }
+    if (action.includes('POST')) {
+      return {
+        style: 'bg-sky-50 text-sky-700 border-sky-200',
+        label: action,
+      }
+    }
+    if (action.includes('GALLERY')) {
+      return {
+        style: 'bg-teal-50 text-teal-800 border-teal-200',
         label: action,
       }
     }
@@ -272,11 +298,12 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
             { id: 'ALL', label: 'Semua Log' },
             { id: 'ROLE', label: 'Otorisasi & User' },
             { id: 'FINANCE', label: 'Donasi & Rekening' },
+            { id: 'CONTENT', label: 'Manajemen Konten' },
             { id: 'SYSTEM', label: 'Pengaturan Sistem' },
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => handleCategoryChange(tab.id as 'ALL' | 'ROLE' | 'FINANCE' | 'SYSTEM')}
+              onClick={() => handleCategoryChange(tab.id as 'ALL' | 'ROLE' | 'FINANCE' | 'CONTENT' | 'SYSTEM')}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 categoryFilter === tab.id
                   ? 'bg-cetiya-blue text-white shadow-xs'

@@ -180,6 +180,21 @@ export async function saveEventAction(formData: FormData) {
       return { success: false, message: 'Gagal memperbarui kegiatan: ' + error.message }
     }
 
+    // Record audit log
+    await supabase.from('audit_logs').insert({
+      actor_id: user.id,
+      action: 'UPDATE_EVENT',
+      resource_type: 'events',
+      resource_id: id,
+      metadata: {
+        title,
+        status,
+        location,
+        start_date: startDateStr,
+        has_cover: Boolean(coverImageUrl),
+      },
+    })
+
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/kegiatan')
     revalidatePath('/#kegiatan')
@@ -219,6 +234,22 @@ export async function saveEventAction(formData: FormData) {
       return { success: false, message: 'Gagal menambahkan kegiatan: ' + error.message }
     }
 
+    // Record audit log
+    await supabase.from('audit_logs').insert({
+      actor_id: user.id,
+      action: 'CREATE_EVENT',
+      resource_type: 'events',
+      resource_id: created.id,
+      metadata: {
+        title,
+        slug: finalSlug,
+        status,
+        location,
+        start_date: startDateStr,
+        has_cover: Boolean(coverImageUrl),
+      },
+    })
+
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/kegiatan')
     revalidatePath('/#kegiatan')
@@ -227,8 +258,15 @@ export async function saveEventAction(formData: FormData) {
 }
 
 export async function toggleEventStatusAction(id: string, newStatus: ContentStatus) {
-  await requireContentManager()
+  const { user } = await requireContentManager()
   const supabase = await createClient()
+
+  // Get previous event data for audit log
+  const { data: existingEvent } = await supabase
+    .from('events')
+    .select('title, status')
+    .eq('id', id)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('events')
@@ -239,6 +277,26 @@ export async function toggleEventStatusAction(id: string, newStatus: ContentStat
     return { success: false, message: 'Gagal mengubah status kegiatan: ' + error.message }
   }
 
+  const actionName =
+    newStatus === 'PUBLISHED'
+      ? 'PUBLISH_EVENT'
+      : newStatus === 'ARCHIVED'
+      ? 'ARCHIVE_EVENT'
+      : 'UNPUBLISH_EVENT'
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: actionName,
+    resource_type: 'events',
+    resource_id: id,
+    metadata: {
+      title: existingEvent?.title,
+      previous_status: existingEvent?.status,
+      new_status: newStatus,
+    },
+  })
+
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/kegiatan')
   revalidatePath('/#kegiatan')
@@ -246,8 +304,15 @@ export async function toggleEventStatusAction(id: string, newStatus: ContentStat
 }
 
 export async function deleteEventAction(id: string) {
-  await requireContentManager()
+  const { user } = await requireContentManager()
   const supabase = await createClient()
+
+  // Get event title before delete
+  const { data: existingEvent } = await supabase
+    .from('events')
+    .select('title, status')
+    .eq('id', id)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('events')
@@ -257,6 +322,18 @@ export async function deleteEventAction(id: string) {
   if (error) {
     return { success: false, message: 'Gagal menghapus kegiatan: ' + error.message }
   }
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_EVENT',
+    resource_type: 'events',
+    resource_id: id,
+    metadata: {
+      title: existingEvent?.title,
+      status: existingEvent?.status,
+    },
+  })
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/kegiatan')
@@ -366,6 +443,20 @@ export async function savePostAction(formData: FormData) {
       return { success: false, message: 'Gagal memperbarui berita: ' + error.message }
     }
 
+    // Record audit log
+    await supabase.from('audit_logs').insert({
+      actor_id: user.id,
+      action: 'UPDATE_POST',
+      resource_type: 'posts',
+      resource_id: id,
+      metadata: {
+        title,
+        category,
+        status,
+        has_cover: Boolean(coverImageUrl),
+      },
+    })
+
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/berita')
     revalidatePath('/#berita')
@@ -405,6 +496,21 @@ export async function savePostAction(formData: FormData) {
       return { success: false, message: 'Gagal menambahkan berita: ' + error.message }
     }
 
+    // Record audit log
+    await supabase.from('audit_logs').insert({
+      actor_id: user.id,
+      action: 'CREATE_POST',
+      resource_type: 'posts',
+      resource_id: created.id,
+      metadata: {
+        title,
+        slug: finalSlug,
+        category,
+        status,
+        has_cover: Boolean(coverImageUrl),
+      },
+    })
+
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/berita')
     revalidatePath('/#berita')
@@ -413,8 +519,15 @@ export async function savePostAction(formData: FormData) {
 }
 
 export async function togglePostStatusAction(id: string, newStatus: ContentStatus) {
-  await requireContentManager()
+  const { user } = await requireContentManager()
   const supabase = await createClient()
+
+  // Get previous post data for audit log
+  const { data: existingPost } = await supabase
+    .from('posts')
+    .select('title, status, category')
+    .eq('id', id)
+    .maybeSingle()
 
   const publishedAt = newStatus === 'PUBLISHED' ? new Date().toISOString() : null
 
@@ -431,6 +544,27 @@ export async function togglePostStatusAction(id: string, newStatus: ContentStatu
     return { success: false, message: 'Gagal mengubah status berita: ' + error.message }
   }
 
+  const actionName =
+    newStatus === 'PUBLISHED'
+      ? 'PUBLISH_POST'
+      : newStatus === 'ARCHIVED'
+      ? 'ARCHIVE_POST'
+      : 'UNPUBLISH_POST'
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: actionName,
+    resource_type: 'posts',
+    resource_id: id,
+    metadata: {
+      title: existingPost?.title,
+      category: existingPost?.category,
+      previous_status: existingPost?.status,
+      new_status: newStatus,
+    },
+  })
+
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/berita')
   revalidatePath('/#berita')
@@ -438,8 +572,15 @@ export async function togglePostStatusAction(id: string, newStatus: ContentStatu
 }
 
 export async function deletePostAction(id: string) {
-  await requireContentManager()
+  const { user } = await requireContentManager()
   const supabase = await createClient()
+
+  // Get post data before delete
+  const { data: existingPost } = await supabase
+    .from('posts')
+    .select('title, category, status')
+    .eq('id', id)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('posts')
@@ -449,6 +590,19 @@ export async function deletePostAction(id: string) {
   if (error) {
     return { success: false, message: 'Gagal menghapus berita: ' + error.message }
   }
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_POST',
+    resource_type: 'posts',
+    resource_id: id,
+    metadata: {
+      title: existingPost?.title,
+      category: existingPost?.category,
+      status: existingPost?.status,
+    },
+  })
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/berita')
@@ -530,6 +684,19 @@ export async function saveGalleryAction(formData: FormData) {
       return { success: false, message: 'Gagal memperbarui album: ' + error.message }
     }
 
+    // Record audit log
+    await supabase.from('audit_logs').insert({
+      actor_id: user.id,
+      action: 'UPDATE_GALLERY',
+      resource_type: 'galleries',
+      resource_id: id,
+      metadata: {
+        title,
+        event_date: eventDate,
+        event_id: eventId,
+      },
+    })
+
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/galeri')
     revalidatePath('/#galeri')
@@ -564,6 +731,20 @@ export async function saveGalleryAction(formData: FormData) {
       return { success: false, message: 'Gagal membuat album galeri: ' + error.message }
     }
 
+    // Record audit log
+    await supabase.from('audit_logs').insert({
+      actor_id: user.id,
+      action: 'CREATE_GALLERY',
+      resource_type: 'galleries',
+      resource_id: created.id,
+      metadata: {
+        title,
+        slug: finalSlug,
+        event_date: eventDate,
+        event_id: eventId,
+      },
+    })
+
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/galeri')
     revalidatePath('/#galeri')
@@ -572,8 +753,15 @@ export async function saveGalleryAction(formData: FormData) {
 }
 
 export async function uploadGalleryImageAction(galleryId: string, formData: FormData) {
-  await requireContentManager()
+  const { user } = await requireContentManager()
   const supabase = await createClient()
+
+  // Get gallery title for audit log
+  const { data: gallery } = await supabase
+    .from('galleries')
+    .select('title')
+    .eq('id', galleryId)
+    .maybeSingle()
 
   const imageFile = formData.get('image') as File | null
   const caption = (formData.get('caption') as string)?.trim() || null
@@ -629,6 +817,20 @@ export async function uploadGalleryImageAction(galleryId: string, formData: Form
     return { success: false, message: 'Gagal menyimpan foto ke album: ' + error.message }
   }
 
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'UPLOAD_GALLERY_IMAGE',
+    resource_type: 'gallery_images',
+    resource_id: inserted.id,
+    metadata: {
+      gallery_id: galleryId,
+      gallery_title: gallery?.title,
+      caption,
+      image_url: imageUrl,
+    },
+  })
+
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/galeri')
   revalidatePath('/#galeri')
@@ -636,8 +838,15 @@ export async function uploadGalleryImageAction(galleryId: string, formData: Form
 }
 
 export async function deleteGalleryImageAction(imageId: string) {
-  await requireContentManager()
+  const { user } = await requireContentManager()
   const supabase = await createClient()
+
+  // Get photo and gallery data before delete
+  const { data: existingImage } = await supabase
+    .from('gallery_images')
+    .select('gallery_id, caption')
+    .eq('id', imageId)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('gallery_images')
@@ -648,14 +857,33 @@ export async function deleteGalleryImageAction(imageId: string) {
     return { success: false, message: 'Gagal menghapus foto: ' + error.message }
   }
 
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_GALLERY_IMAGE',
+    resource_type: 'gallery_images',
+    resource_id: imageId,
+    metadata: {
+      gallery_id: existingImage?.gallery_id,
+      caption: existingImage?.caption,
+    },
+  })
+
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/galeri')
   return { success: true, message: 'Foto berhasil dihapus dari album.' }
 }
 
 export async function deleteGalleryAction(id: string) {
-  await requireContentManager()
+  const { user } = await requireContentManager()
   const supabase = await createClient()
+
+  // Get gallery data before delete
+  const { data: existingGallery } = await supabase
+    .from('galleries')
+    .select('title')
+    .eq('id', id)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('galleries')
@@ -665,6 +893,17 @@ export async function deleteGalleryAction(id: string) {
   if (error) {
     return { success: false, message: 'Gagal menghapus album: ' + error.message }
   }
+
+  // Record audit log
+  await supabase.from('audit_logs').insert({
+    actor_id: user.id,
+    action: 'DELETE_GALLERY',
+    resource_type: 'galleries',
+    resource_id: id,
+    metadata: {
+      title: existingGallery?.title,
+    },
+  })
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/galeri')
