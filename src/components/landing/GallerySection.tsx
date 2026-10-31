@@ -4,48 +4,21 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Images, ZoomIn, X, Sparkles, ArrowRight } from 'lucide-react'
+import type { PublicGalleryItem } from '@/lib/public/actions'
 
-interface GalleryItem {
-  id: string
-  title: string
-  category: string
-  image: string
-  description?: string
+interface GallerySectionProps {
+  galleries?: PublicGalleryItem[]
 }
 
-const galleryItems: GalleryItem[] = [
-  {
-    id: '1',
-    title: 'Dhammasala Utama & Altar Buddha Sakyamuni',
-    category: 'Ruang Suci',
-    image: '/images/cetiya_hero.jpg',
-    description: 'Ruang sakral yang damai untuk puja bakti, pelafalan paritta suci, serta latihan meditasi hening umat.',
-  },
-  {
-    id: '2',
-    title: 'Puja Bakti Bersama & Pelafalan Paritta Suci',
-    category: 'Kegiatan Kebaktian',
-    image: '/images/kegiatan_puja_bakti.jpg',
-    description: 'Kebersamaan umat dalam melafalkan paritta perlindungan dan mendengarkan ceramah Dhamma.',
-  },
-  {
-    id: '3',
-    title: 'Pelita & Persembahan Teratai di Hadapan Altar',
-    category: 'Spiritualitas & Dana',
-    image: '/images/dana_paramita.jpg',
-    description: 'Penyalaan pelita sebagai simbol penerang kegelapan batin dengan cahaya Dhamma.',
-  },
-  {
-    id: '4',
-    title: 'Sekolah Minggu Buddhis: Kelas Budi Pekerti Anak',
-    category: 'Pendidikan Anak',
-    image: '/images/sekolah_minggu.jpg',
-    description: 'Aktivitas belajar nilai-nilai moralitas luhur dan kreativitas anak-anak dalam suasana ceria.',
-  },
-]
+export function GallerySection({ galleries = [] }: GallerySectionProps) {
+  const [activeImage, setActiveImage] = useState<{
+    title: string
+    image: string
+    description?: string | null
+    category?: string
+  } | null>(null)
 
-export function GallerySection() {
-  const [activeImage, setActiveImage] = useState<GalleryItem | null>(null)
+  const items = galleries.slice(0, 4)
 
   return (
     <section id="galeri" className="py-16 md:py-24 border-t border-border-subtle bg-surface-muted/40">
@@ -56,13 +29,13 @@ export function GallerySection() {
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-aryavamsa-gold-pale text-buddha-bronze text-xs font-sans font-semibold tracking-wide uppercase border border-aryavamsa-gold/30">
               <Images className="w-3.5 h-3.5 text-aryavamsa-gold" />
-              Dokumentasi & Galeri Visual
+              Dokumentasi & Kenangan
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-cetiya-blue-dark">
-              Momen Kebajikan di Cetiya Aryavamsa
+              Galeri Kebajikan & Suasana Cetiya
             </h2>
             <p className="font-sans text-sm sm:text-base text-foreground/80">
-              Dokumentasi kebersamaan, perayaan hari besar Buddhis, dan aktivitas pembinaan batin umat.
+              Potret keteduhan, kebersamaan umat, serta keheningan latihan spiritual di Cetiya Aryavamsa.
             </p>
           </div>
 
@@ -77,16 +50,23 @@ export function GallerySection() {
 
         {/* Gallery Grid - Bright theme framed cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 font-sans">
-          {galleryItems.map((item) => (
+          {items.map((item) => (
             <div
               key={item.id}
-              onClick={() => setActiveImage(item)}
+              onClick={() =>
+                setActiveImage({
+                  title: item.title,
+                  image: item.preview_image,
+                  description: item.description,
+                  category: 'Dokumentasi',
+                })
+              }
               className="group flex flex-col rounded-2xl overflow-hidden border border-border-subtle bg-surface p-2.5 shadow-xs hover:shadow-xl hover:border-aryavamsa-gold/60 transition-all duration-300 cursor-pointer"
             >
               {/* Image Frame */}
               <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-surface-muted">
                 <Image
-                  src={item.image}
+                  src={item.preview_image}
                   alt={item.title}
                   fill
                   className="object-cover group-hover:scale-106 transition-transform duration-500 ease-out"
@@ -102,7 +82,7 @@ export function GallerySection() {
               {/* Clean Light Caption */}
               <div className="pt-3 pb-1 px-1.5 flex flex-col justify-between flex-1 space-y-1.5">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-buddha-bronze/70 px-2 py-0.5 rounded-md bg-surface-muted inline-block w-fit">
-                  {item.category}
+                  {item.images_count} Foto
                 </span>
                 <h3 className="font-serif text-sm font-bold text-cetiya-blue-dark group-hover:text-aryavamsa-gold-dark transition-colors line-clamp-2 leading-snug">
                   {item.title}
@@ -141,21 +121,23 @@ export function GallerySection() {
                 src={activeImage.image}
                 alt={activeImage.title}
                 fill
-                className="object-cover"
-                sizes="100vw"
+                className="object-contain"
+                sizes="(max-width: 1024px) 100vw, 800px"
               />
             </div>
 
-            {/* Caption Panel */}
-            <div className="p-4 sm:p-5 bg-surface font-sans">
-              <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-aryavamsa-gold-pale text-buddha-bronze border border-aryavamsa-gold/30 mb-2">
-                {activeImage.category}
-              </span>
-              <h3 className="font-serif text-lg sm:text-xl font-bold text-cetiya-blue-dark">
+            {/* Caption & Description */}
+            <div className="p-4 sm:p-6 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-aryavamsa-gold-pale text-buddha-bronze border border-aryavamsa-gold/30">
+                  {activeImage.category || 'Dokumentasi Cetiya'}
+                </span>
+              </div>
+              <h4 className="font-serif text-lg font-bold text-cetiya-blue-dark">
                 {activeImage.title}
-              </h3>
+              </h4>
               {activeImage.description && (
-                <p className="text-xs sm:text-sm text-foreground/80 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed font-sans">
                   {activeImage.description}
                 </p>
               )}

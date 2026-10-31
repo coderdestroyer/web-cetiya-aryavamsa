@@ -197,7 +197,8 @@ export async function saveEventAction(formData: FormData) {
 
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/kegiatan')
-    revalidatePath('/#kegiatan')
+    revalidatePath('/kegiatan')
+    revalidatePath('/')
     return { success: true, message: `Kegiatan "${title}" berhasil diperbarui.`, event: updated }
   } else {
     // CREATE: Ensure unique slug
@@ -252,7 +253,8 @@ export async function saveEventAction(formData: FormData) {
 
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/kegiatan')
-    revalidatePath('/#kegiatan')
+    revalidatePath('/kegiatan')
+    revalidatePath('/')
     return { success: true, message: `Kegiatan "${title}" berhasil ditambahkan.`, event: created }
   }
 }
@@ -299,7 +301,8 @@ export async function toggleEventStatusAction(id: string, newStatus: ContentStat
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/kegiatan')
-  revalidatePath('/#kegiatan')
+  revalidatePath('/kegiatan')
+  revalidatePath('/')
   return { success: true, message: `Status kegiatan berhasil diubah menjadi ${newStatus}.` }
 }
 
@@ -337,7 +340,8 @@ export async function deleteEventAction(id: string) {
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/kegiatan')
-  revalidatePath('/#kegiatan')
+  revalidatePath('/kegiatan')
+  revalidatePath('/')
   return { success: true, message: 'Kegiatan berhasil dihapus.' }
 }
 
@@ -459,7 +463,8 @@ export async function savePostAction(formData: FormData) {
 
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/berita')
-    revalidatePath('/#berita')
+    revalidatePath('/berita')
+    revalidatePath('/')
     return { success: true, message: `Berita "${title}" berhasil diperbarui.`, post: updated }
   } else {
     // CREATE
@@ -513,7 +518,8 @@ export async function savePostAction(formData: FormData) {
 
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/berita')
-    revalidatePath('/#berita')
+    revalidatePath('/berita')
+    revalidatePath('/')
     return { success: true, message: `Berita "${title}" berhasil diterbitkan.`, post: created }
   }
 }
@@ -567,7 +573,8 @@ export async function togglePostStatusAction(id: string, newStatus: ContentStatu
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/berita')
-  revalidatePath('/#berita')
+  revalidatePath('/berita')
+  revalidatePath('/')
   return { success: true, message: `Status berita berhasil diubah menjadi ${newStatus}.` }
 }
 
@@ -606,7 +613,8 @@ export async function deletePostAction(id: string) {
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/berita')
-  revalidatePath('/#berita')
+  revalidatePath('/berita')
+  revalidatePath('/')
   return { success: true, message: 'Berita berhasil dihapus.' }
 }
 
@@ -699,7 +707,8 @@ export async function saveGalleryAction(formData: FormData) {
 
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/galeri')
-    revalidatePath('/#galeri')
+    revalidatePath('/galeri')
+    revalidatePath('/')
     return { success: true, message: `Album "${title}" berhasil diperbarui.`, gallery: updated }
   } else {
     // CREATE
@@ -747,7 +756,8 @@ export async function saveGalleryAction(formData: FormData) {
 
     revalidatePath('/dashboard/konten')
     revalidatePath('/dashboard/konten/galeri')
-    revalidatePath('/#galeri')
+    revalidatePath('/galeri')
+    revalidatePath('/')
     return { success: true, message: `Album "${title}" berhasil dibuat.`, gallery: created }
   }
 }
@@ -833,7 +843,8 @@ export async function uploadGalleryImageAction(galleryId: string, formData: Form
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/galeri')
-  revalidatePath('/#galeri')
+  revalidatePath('/galeri')
+  revalidatePath('/')
   return { success: true, message: 'Foto berhasil ditambahkan ke album.', image: inserted }
 }
 
@@ -907,6 +918,7 @@ export async function deleteGalleryAction(id: string) {
 
   revalidatePath('/dashboard/konten')
   revalidatePath('/dashboard/konten/galeri')
-  revalidatePath('/#galeri')
+  revalidatePath('/galeri')
+  revalidatePath('/')
   return { success: true, message: 'Album galeri dan seluruh foto di dalamnya berhasil dihapus.' }
 }

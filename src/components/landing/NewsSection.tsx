@@ -1,52 +1,28 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Newspaper, Calendar, ArrowRight, User } from 'lucide-react'
+import type { PublicPostItem } from '@/lib/public/actions'
 
-interface NewsItem {
-  id: string
-  title: string
-  category: string
-  date: string
-  author: string
-  excerpt: string
-  image: string
-  badgeStyle: string
+interface NewsSectionProps {
+  posts?: PublicPostItem[]
 }
 
-const newsList: NewsItem[] = [
-  {
-    id: '1',
-    title: 'Persiapan Menyambut Rangkaian Hari Suci Trisuci Waisak 2570 TB',
-    category: 'Hari Raya Buddhis',
-    date: '28 Oktober 2026',
-    author: 'Pengurus Cetiya',
-    excerpt: 'Panitia Waisak Cetiya Aryavamsa mengundang segenap umat untuk berpartisipasi dalam perayaan puja pelita, pradaksina, dan meditasi detik-detik Waisak.',
-    image: '/images/cetiya_hero.jpg',
-    badgeStyle: 'bg-aryavamsa-gold-pale text-buddha-bronze border-aryavamsa-gold/30',
-  },
-  {
-    id: '2',
-    title: 'Aksi Peduli Kasih: Bakti Sosial & Donor Darah Bersama PMI',
-    category: 'Kegiatan Sosial',
-    date: '20 Oktober 2026',
-    author: 'Muda-Mudi Aryavamsa',
-    excerpt: 'Wujud nyata praktik cinta kasih (Metta) melalui sumbangsih darah dan pembagian paket sembako bagi masyarakat sekitar cetiya yang membutuhkan.',
-    image: '/images/kegiatan_puja_bakti.jpg',
-    badgeStyle: 'bg-rose-50 text-rose-800 border-rose-200',
-  },
-  {
-    id: '3',
-    title: 'Pembukaan Pendaftaran Kelas Bimbingan Meditasi Sadar Batin Pemula',
-    category: 'Kelas Dhamma',
-    date: '15 Oktober 2026',
-    author: 'Pandita Dhamma',
-    excerpt: 'Program pembimbingan intensif 4 sesi untuk melatih teknik dasar Anapanasati dan relaksasi pikiran dalam menghadapi stres kehidupan sehari-hari.',
-    image: '/images/dana_paramita.jpg',
-    badgeStyle: 'bg-blue-50 text-cetiya-blue-dark border-blue-200',
-  },
-]
+function formatDate(dateStr: string) {
+  try {
+    const d = new Date(dateStr)
+    return d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  } catch {
+    return dateStr
+  }
+}
 
-export function NewsSection() {
+export function NewsSection({ posts = [] }: NewsSectionProps) {
+  const items = posts.slice(0, 3)
+
   return (
     <section id="berita" className="py-16 md:py-24 border-t border-border-subtle bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -56,13 +32,13 @@ export function NewsSection() {
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-aryavamsa-gold-pale text-buddha-bronze text-xs font-sans font-semibold tracking-wide uppercase border border-aryavamsa-gold/30">
               <Newspaper className="w-3.5 h-3.5 text-aryavamsa-gold" />
-              Warta & Pengumuman
+              Warta & Berita Cetiya
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-cetiya-blue-dark">
-              Kabar Terbaru Cetiya Aryavamsa
+              Kabar Dhamma & Pengumuman
             </h2>
             <p className="font-sans text-sm sm:text-base text-foreground/80">
-              Informasi terkini mengenai pengumuman perayaan, bakti sosial, serta warta kebajikan keluarga besar cetiya.
+              Informasi terkini seputar kegiatan komunitas, pesan kebajikan, dan agenda organisasi Cetiya.
             </p>
           </div>
 
@@ -70,14 +46,14 @@ export function NewsSection() {
             href="/berita"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-cetiya-blue hover:text-cetiya-blue-dark transition-colors shrink-0 group font-sans"
           >
-            <span>Semua Warta & Berita</span>
+            <span>Arsip Berita & Warta</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
         {/* News Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 font-sans">
-          {newsList.map((item) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 font-sans">
+          {items.map((item) => (
             <article
               key={item.id}
               className="group flex flex-col rounded-2xl overflow-hidden border border-border-subtle bg-surface shadow-xs hover:shadow-xl hover:border-aryavamsa-gold/60 transition-all duration-300"
@@ -85,13 +61,13 @@ export function NewsSection() {
               {/* Image Frame */}
               <div className="relative aspect-[16/10] w-full bg-surface-muted overflow-hidden border-b border-border-subtle">
                 <Image
-                  src={item.image}
+                  src={item.cover_image_url || '/images/cetiya_hero.jpg'}
                   alt={item.title}
                   fill
                   className="object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
-                <span className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold border shadow-2xs backdrop-blur-md ${item.badgeStyle}`}>
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold border shadow-2xs backdrop-blur-md bg-aryavamsa-gold-pale text-buddha-bronze border-aryavamsa-gold/30">
                   {item.category}
                 </span>
               </div>
@@ -103,12 +79,12 @@ export function NewsSection() {
                   <div className="flex items-center gap-3 text-[11px] text-foreground/65">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-aryavamsa-gold-dark" />
-                      {item.date}
+                      {formatDate(item.published_at || item.created_at)}
                     </span>
                     <span>&bull;</span>
                     <span className="flex items-center gap-1">
                       <User className="w-3.5 h-3.5 text-zinc-400" />
-                      {item.author}
+                      {item.author_name || 'Pengurus Cetiya'}
                     </span>
                   </div>
 
@@ -117,12 +93,12 @@ export function NewsSection() {
                   </h3>
 
                   <p className="text-xs sm:text-sm text-foreground/75 line-clamp-2 leading-relaxed">
-                    {item.excerpt}
+                    {item.summary || item.content?.slice(0, 140)}
                   </p>
                 </div>
 
                 <Link
-                  href={`/berita?id=${item.id}`}
+                  href={`/berita/${item.slug}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-cetiya-blue group-hover:text-aryavamsa-gold-dark transition-colors pt-2 border-t border-border-subtle"
                 >
                   <span>Baca Selengkapnya</span>

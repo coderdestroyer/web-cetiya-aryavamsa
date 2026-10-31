@@ -6,8 +6,25 @@ import { DonationSection } from '@/components/landing/DonationSection'
 import { NewsSection } from '@/components/landing/NewsSection'
 import { GallerySection } from '@/components/landing/GallerySection'
 import { Footer } from '@/components/layout/Footer'
+import {
+  getPublicEvents,
+  getPublicPosts,
+  getPublicGalleries,
+  getPublicCampaigns,
+  getPublicPaymentMethods,
+} from '@/lib/public/actions'
 
-export default function Home() {
+export const revalidate = 60 // Revalidate cache every 60 seconds
+
+export default async function Home() {
+  const [events, posts, galleries, campaigns, paymentMethods] = await Promise.all([
+    getPublicEvents(3),
+    getPublicPosts(3),
+    getPublicGalleries(4),
+    getPublicCampaigns(3),
+    getPublicPaymentMethods(),
+  ])
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* Top Navigation */}
@@ -22,16 +39,16 @@ export default function Home() {
         <AboutSection />
 
         {/* 3. Highlight: Kegiatan & Informasi Kebaktian (PRD 7.1 & 9) */}
-        <EventsSection />
+        <EventsSection events={events} />
 
         {/* 4. Highlight: Program Dana Paramita (PRD 7.1 & 12-14, 20) */}
-        <DonationSection />
+        <DonationSection campaigns={campaigns} paymentMethods={paymentMethods} />
 
         {/* 5. Highlight: Berita & Pengumuman Terbaru (PRD 7.1 & 10) */}
-        <NewsSection />
+        <NewsSection posts={posts} />
 
         {/* 6. Highlight: Galeri & Dokumentasi Visual (PRD 7.1 & 11) */}
-        <GallerySection />
+        <GallerySection galleries={galleries} />
       </main>
 
       {/* Footer */}

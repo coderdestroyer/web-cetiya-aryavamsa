@@ -489,7 +489,8 @@ export async function saveCampaignAction(formData: FormData) {
     })
 
     revalidatePath('/dashboard/admin/program-donasi')
-    revalidatePath('/#program-dana')
+    revalidatePath('/donasi')
+    revalidatePath('/')
     return {
       success: true,
       message: `Program donasi "${title}" berhasil diperbarui.`,
@@ -525,7 +526,8 @@ export async function saveCampaignAction(formData: FormData) {
     })
 
     revalidatePath('/dashboard/admin/program-donasi')
-    revalidatePath('/#program-dana')
+    revalidatePath('/donasi')
+    revalidatePath('/')
     return {
       success: true,
       message: `Program donasi "${title}" berhasil ditambahkan.`,
@@ -556,7 +558,8 @@ export async function toggleCampaignStatusAction(id: string, currentStatus: bool
   })
 
   revalidatePath('/dashboard/admin/program-donasi')
-  revalidatePath('/#program-dana')
+  revalidatePath('/donasi')
+  revalidatePath('/')
   return { success: true, message: 'Status visibilitas program berhasil diperbarui.' }
 }
 
@@ -608,7 +611,8 @@ export async function deleteCampaignAction(id: string) {
   })
 
   revalidatePath('/dashboard/admin/program-donasi')
-  revalidatePath('/#program-dana')
+  revalidatePath('/donasi')
+  revalidatePath('/')
   return { success: true, message: `Program donasi "${campaign.title}" berhasil dihapus.` }
 }
 
@@ -716,7 +720,8 @@ export async function savePaymentMethodAction(formData: FormData) {
     })
 
     revalidatePath('/dashboard/admin/metode-pembayaran')
-    revalidatePath('/#program-dana')
+    revalidatePath('/donasi')
+    revalidatePath('/')
     return {
       success: true,
       message: `Metode pembayaran ${bankName} berhasil diperbarui.`,
@@ -749,7 +754,8 @@ export async function savePaymentMethodAction(formData: FormData) {
     })
 
     revalidatePath('/dashboard/admin/metode-pembayaran')
-    revalidatePath('/#program-dana')
+    revalidatePath('/donasi')
+    revalidatePath('/')
     return {
       success: true,
       message: `Metode pembayaran ${bankName} berhasil ditambahkan.`,
@@ -780,7 +786,8 @@ export async function togglePaymentMethodStatusAction(id: string, currentStatus:
   })
 
   revalidatePath('/dashboard/admin/metode-pembayaran')
-  revalidatePath('/#program-dana')
+  revalidatePath('/donasi')
+  revalidatePath('/')
   return { success: true, message: 'Status metode pembayaran berhasil diperbarui.' }
 }
 
@@ -829,7 +836,8 @@ export async function deletePaymentMethodAction(id: string) {
   })
 
   revalidatePath('/dashboard/admin/metode-pembayaran')
-  revalidatePath('/#program-dana')
+  revalidatePath('/donasi')
+  revalidatePath('/')
   return { success: true, message: `Metode pembayaran ${method.bank_name} berhasil dihapus.` }
 }
 
@@ -965,7 +973,8 @@ export async function cleanupExpiredAuditLogsAction() {
 // ==============================================================================
 
 export async function getWebsiteSettingsList(): Promise<Record<string, WebsiteSettingItem>> {
-  const supabase = await createClient()
+  const { supabaseUrl, supabaseAnonKey } = getSanitizedSupabaseEnv()
+  const supabase = createRawSupabaseClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } })
 
   const result: Record<string, WebsiteSettingItem> = { ...DEFAULT_WEBSITE_SETTINGS }
 

@@ -4,87 +4,70 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Heart, Copy, Check, QrCode, ShieldCheck, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react'
+import type { PublicCampaignItem, PublicPaymentMethodItem } from '@/lib/public/actions'
 
-interface CampaignItem {
-  id: string
-  title: string
-  category: string
-  description: string
-  image: string
-  targetAmount: number
-  currentAmount: number
+interface DonationSectionProps {
+  campaigns?: PublicCampaignItem[]
+  paymentMethods?: PublicPaymentMethodItem[]
 }
 
-const campaigns: CampaignItem[] = [
-  {
-    id: '1',
-    title: 'Dana Operasional & Pelita Altar Cetiya',
-    category: 'Rutin Bulanan',
-    description: 'Pemeliharaan kebersihan dhammasala, penyediaan lilin pelita, dupa harum, bunga segar altar, serta utilitas sarana ibadah.',
-    image: '/images/cetiya_hero.jpg',
-    targetAmount: 15000000,
-    currentAmount: 11250000,
-  },
-  {
-    id: '2',
-    title: 'Dana Jubah & Sangha Dana Suci',
-    category: 'Pemberian Luhur',
-    description: 'Penyediaan jubah suci, obat-obatan, dan empat kebutuhan pokok bagi Bhikkhu Sangha dalam memelihara kelestarian Dhamma.',
-    image: '/images/dana_paramita.jpg',
-    targetAmount: 25000000,
-    currentAmount: 18400000,
-  },
-  {
-    id: '3',
-    title: 'Dana Pendidikan Sekolah Minggu Buddhis',
-    category: 'Edukasi Moralitas',
-    description: 'Pengadaan modul Dhamma bergambar, buku cerita kebajikan, sarana belajar interaktif, dan apresiasi kebajikan anak-anak.',
-    image: '/images/sekolah_minggu.jpg',
-    targetAmount: 8000000,
-    currentAmount: 5600000,
-  },
-]
+function formatCurrency(val: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(val)
+}
 
-export function DonationSection() {
+export function DonationSection({ campaigns = [], paymentMethods = [] }: DonationSectionProps) {
   const [copiedAccount, setCopiedAccount] = useState<string | null>(null)
 
-  const copyToClipboard = (accountNo: string) => {
-    navigator.clipboard.writeText(accountNo)
-    setCopiedAccount(accountNo)
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text)
+    setCopiedAccount(text)
     setTimeout(() => setCopiedAccount(null), 2500)
   }
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(val)
+  const items = campaigns.slice(0, 3)
+  const primaryPayment = paymentMethods[0] || {
+    bank_name: 'BCA (Bank Central Asia)',
+    account_number: '546-088-9911',
+    account_holder: 'YAYASAN CETIYA ARYAVAMSA',
   }
 
   return (
-    <section id="program-dana" className="py-16 md:py-24 border-t border-border-subtle bg-surface-muted/40">
+    <section id="program-dana" className="py-16 md:py-24 border-t border-border-subtle bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-aryavamsa-gold-pale text-buddha-bronze text-xs font-sans font-semibold tracking-wide uppercase border border-aryavamsa-gold/30">
-            <Heart className="w-3.5 h-3.5 text-aryavamsa-gold fill-aryavamsa-gold/20" />
-            Dana Paramita & Kebajikan
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-12 gap-4">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-aryavamsa-gold-pale text-buddha-bronze text-xs font-sans font-semibold tracking-wide uppercase border border-aryavamsa-gold/30">
+              <Heart className="w-3.5 h-3.5 text-aryavamsa-gold" />
+              Dana Paramita & Kebajikan
+            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-cetiya-blue-dark">
+              Ladang Kebajikan & Penyaluran Dana
+            </h2>
+            <p className="font-sans text-sm sm:text-base text-foreground/80">
+              Mari bersama memupuk benih kebajikan (Kusala Kamma) demi mendukung kelestarian Buddhasasana dan sarana ibadah umat.
+            </p>
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-cetiya-blue-dark">
-            Ladang Penanaman Kebajikan (Punya)
-          </h2>
-          <p className="font-sans text-sm sm:text-base text-foreground/80">
-            Berdana dengan ketulusan hati untuk mendukung sarana puja, kelestarian Dhamma, serta pembinaan umat secara amanah dan transparan.
-          </p>
+
+          <Link
+            href="/donasi"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-cetiya-blue hover:text-cetiya-blue-dark transition-colors shrink-0 group font-sans"
+          >
+            <span>Semua Program Donasi</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
         </div>
 
-        {/* 4-Step Donation Flow Reminder (PRD Compliant) */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-10 max-w-4xl mx-auto font-sans text-xs">
+        {/* 4 Step Workflow Infographic */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-10 text-xs font-sans">
           <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface border border-border-subtle shadow-2xs">
             <span className="w-6 h-6 rounded-full bg-aryavamsa-gold text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-            <span className="text-foreground/80 font-medium leading-tight">Pilih Program Dana</span>
+            <span className="text-foreground/80 font-medium leading-tight">Pilih Program Donasi</span>
           </div>
           <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface border border-border-subtle shadow-2xs">
             <span className="w-6 h-6 rounded-full bg-aryavamsa-gold text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
@@ -92,7 +75,7 @@ export function DonationSection() {
           </div>
           <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface border border-border-subtle shadow-2xs">
             <span className="w-6 h-6 rounded-full bg-aryavamsa-gold text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
-            <span className="text-foreground/80 font-medium leading-tight">Unggah Bukti Transfer</span>
+            <span className="text-foreground/80 font-medium leading-tight">Konfirmasi & Bukti Transfer</span>
           </div>
           <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface border border-border-subtle shadow-2xs">
             <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">4</span>
@@ -102,8 +85,12 @@ export function DonationSection() {
 
         {/* Campaign Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-12 font-sans">
-          {campaigns.map((camp) => {
-            const percent = Math.min(100, Math.round((camp.currentAmount / camp.targetAmount) * 100))
+          {items.map((camp) => {
+            const hasTarget = camp.target_amount && camp.target_amount > 0
+            const percent = hasTarget
+              ? Math.min(100, Math.round((camp.current_amount / (camp.target_amount || 1)) * 100))
+              : 100
+
             return (
               <div
                 key={camp.id}
@@ -112,14 +99,14 @@ export function DonationSection() {
                 {/* Image & Category */}
                 <div className="relative aspect-[16/9] w-full bg-surface-muted border-b border-border-subtle">
                   <Image
-                    src={camp.image}
+                    src={camp.image_url || '/images/dana_paramita.jpg'}
                     alt={camp.title}
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 33vw"
                   />
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface/95 backdrop-blur-md text-buddha-bronze border border-aryavamsa-gold/30 shadow-2xs">
-                    {camp.category}
+                    {camp.category || 'Program Dana'}
                   </span>
                 </div>
 
@@ -130,35 +117,44 @@ export function DonationSection() {
                       {camp.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-foreground/75 line-clamp-2 leading-relaxed">
-                      {camp.description}
+                      {camp.description || 'Penyaluran dana kebajikan untuk mendukung kelestarian cetiya.'}
                     </p>
                   </div>
 
                   {/* Progress Bar & Amount */}
                   <div className="space-y-2.5 pt-3 border-t border-border-subtle">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-foreground/70">Dana Terkumpul</span>
+                      <span className="text-foreground/70">Dana Terverifikasi</span>
                       <span className="font-bold text-aryavamsa-gold-dark">
-                        {formatCurrency(camp.currentAmount)}
+                        {formatCurrency(camp.current_amount)}
                       </span>
                     </div>
 
-                    <div className="w-full bg-surface-muted h-2.5 rounded-full overflow-hidden p-0.5 border border-border-subtle">
-                      <div
-                        className="bg-aryavamsa-gold h-full rounded-full transition-all duration-700 ease-out"
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
+                    {hasTarget ? (
+                      <>
+                        <div className="w-full bg-surface-muted h-2.5 rounded-full overflow-hidden p-0.5 border border-border-subtle">
+                          <div
+                            className="bg-aryavamsa-gold h-full rounded-full transition-all duration-700 ease-out"
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
 
-                    <div className="flex justify-between items-center text-[11px] text-foreground/60">
-                      <span className="font-medium text-emerald-700">{percent}% tercapai</span>
-                      <span>Target: {formatCurrency(camp.targetAmount)}</span>
-                    </div>
+                        <div className="flex justify-between items-center text-[11px] text-foreground/60">
+                          <span className="font-medium text-emerald-700">{percent}% tercapai</span>
+                          <span>Target: {formatCurrency(camp.target_amount!)}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-[11px] text-foreground/60 flex items-center justify-between">
+                        <span className="text-emerald-700 font-medium">Program Berkelanjutan</span>
+                        <span>Terbuka Umum</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Donate CTA */}
                   <Link
-                    href={`/donasi?campaign=${camp.id}`}
+                    href={`/donasi/${camp.slug}`}
                     className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold rounded-xl bg-surface-muted hover:bg-cetiya-blue hover:text-white text-cetiya-blue border border-border-subtle transition-all duration-200 shadow-2xs group-hover:border-cetiya-blue/40"
                   >
                     <span>Salurkan Dana Sekarang</span>
@@ -182,24 +178,24 @@ export function DonationSection() {
                 <span>Rekening Resmi Yayasan Cetiya Aryavamsa</span>
               </div>
               <h3 className="font-mono text-xl sm:text-2xl font-bold text-cetiya-blue-dark tracking-tight">
-                BCA: 546-088-9911
+                {primaryPayment.bank_name}: {primaryPayment.account_number}
               </h3>
               <p className="text-xs text-foreground/80">
-                Atas Nama: <strong className="text-cetiya-blue-dark">YAYASAN CETIYA ARYAVAMSA</strong>
+                Atas Nama: <strong className="text-cetiya-blue-dark">{primaryPayment.account_holder}</strong>
               </p>
               <p className="text-[11px] text-foreground/65 flex items-center justify-center md:justify-start gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-aryavamsa-gold-dark shrink-0" />
-                <span>Verifikasi manual oleh bendahara menjamin setiap dana tercatat akurat.</span>
+                <span>Verifikasi manual oleh bendahara menjamin setiap dana tercatat akurat di Buku Kas Umum.</span>
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => copyToClipboard('5460889911')}
+                onClick={() => copyToClipboard(primaryPayment.account_number.replace(/\D/g, ''))}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border-subtle text-xs font-semibold text-foreground hover:bg-surface-muted hover:border-aryavamsa-gold transition-all cursor-pointer shadow-xs active:scale-98"
               >
-                {copiedAccount === '5460889911' ? (
+                {copiedAccount === primaryPayment.account_number.replace(/\D/g, '') ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-600" />
                     <span className="text-emerald-600 font-semibold">Nomor Tersalin!</span>
