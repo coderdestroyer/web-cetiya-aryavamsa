@@ -85,6 +85,7 @@ export function Sidebar({ user, profile }: SidebarProps) {
       icon: Receipt,
       roles: ['BENDAHARA', 'ADMIN'],
       items: [
+        { label: 'Ikhtisar Keuangan', href: '/dashboard/keuangan', icon: LayoutDashboard },
         { label: 'Verifikasi Donasi', href: '/dashboard/keuangan/verifikasi', icon: CheckCircle2 },
         { label: 'Pencatatan Pemasukan', href: '/dashboard/keuangan/pemasukan', icon: Receipt },
         { label: 'Pencatatan Pengeluaran', href: '/dashboard/keuangan/pengeluaran', icon: Receipt },

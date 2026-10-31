@@ -72,7 +72,12 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
           actionName.includes('REJECT') ||
           actionName.includes('DONATION') ||
           actionName.includes('PAYMENT') ||
-          actionName.includes('CAMPAIGN')
+          actionName.includes('CAMPAIGN') ||
+          actionName.includes('FINANCIAL') ||
+          actionName.includes('INCOME') ||
+          actionName.includes('EXPENSE') ||
+          resourceType.includes('donation') ||
+          resourceType.includes('financial')
       } else if (categoryFilter === 'CONTENT') {
         matchesCategory =
           actionName.includes('EVENT') ||
@@ -175,6 +180,14 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
     if (action.includes('SETTING')) {
       return {
         style: 'bg-blue-50 text-cetiya-blue border-blue-200',
+        label: action,
+      }
+    }
+    if (action.includes('INCOME') || action.includes('EXPENSE') || action.includes('FINANCIAL')) {
+      return {
+        style: action.includes('EXPENSE')
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200',
         label: action,
       }
     }

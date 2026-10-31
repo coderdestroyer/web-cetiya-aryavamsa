@@ -212,44 +212,62 @@ export default async function DashboardPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-foreground">Ringkasan Keuangan & Verifikasi</h2>
             <Link
-              href="/dashboard/keuangan/verifikasi"
+              href="/dashboard/keuangan"
               className="text-xs font-medium text-amber-600 hover:underline flex items-center gap-1"
             >
-              <span>Antrean Verifikasi</span>
+              <span>Buka Pusat Keuangan</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <Link
+              href="/dashboard/keuangan/verifikasi"
+              className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/50 flex items-center justify-between transition-all group"
+            >
               <div>
                 <span className="text-xs text-zinc-500 block mb-1">Menunggu Verifikasi</span>
-                <span className="text-2xl font-bold text-amber-600">{pendingVerificationsCount}</span>
+                <span className="text-2xl font-bold text-amber-600 group-hover:scale-105 transition-transform inline-block">
+                  {pendingVerificationsCount}
+                </span>
+                <span className="text-[11px] text-zinc-400 block mt-0.5">Pengajuan Donasi Umat</span>
               </div>
-              <div className="p-3 rounded-xl bg-amber-500/10 text-amber-600">
+              <div className="p-3 rounded-xl bg-amber-500/10 text-amber-600 group-hover:scale-110 transition-transform">
                 <Clock className="w-5 h-5" />
               </div>
-            </div>
+            </Link>
 
-            <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <Link
+              href="/dashboard/keuangan/pemasukan"
+              className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/50 flex items-center justify-between transition-all group"
+            >
               <div>
                 <span className="text-xs text-zinc-500 block mb-1">Buku Kas Cetiya</span>
-                <span className="text-xs font-semibold text-zinc-400">Pemasukan & Pengeluaran</span>
+                <span className="text-sm font-bold text-foreground group-hover:text-emerald-600 transition-colors block">
+                  Pemasukan & Pengeluaran
+                </span>
+                <span className="text-[11px] text-zinc-400 block mt-0.5">Kelola Kas Operasional</span>
               </div>
-              <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-600">
+              <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:scale-110 transition-transform">
                 <Receipt className="w-5 h-5" />
               </div>
-            </div>
+            </Link>
 
-            <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+            <Link
+              href="/dashboard/keuangan/laporan"
+              className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-purple-500/50 flex items-center justify-between transition-all group"
+            >
               <div>
                 <span className="text-xs text-zinc-500 block mb-1">Laporan Kas Periodik</span>
-                <span className="text-xs font-semibold text-zinc-400">Bulanan / Tahunan</span>
+                <span className="text-sm font-bold text-foreground group-hover:text-purple-600 transition-colors block">
+                  Buku Kas Umum
+                </span>
+                <span className="text-[11px] text-zinc-400 block mt-0.5">Rekapitulasi Bulanan / Tahunan</span>
               </div>
-              <div className="p-3 rounded-xl bg-purple-500/10 text-purple-600">
+              <div className="p-3 rounded-xl bg-purple-500/10 text-purple-600 group-hover:scale-110 transition-transform">
                 <TrendingUp className="w-5 h-5" />
               </div>
-            </div>
+            </Link>
           </div>
         </div>
       )}
