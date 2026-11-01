@@ -708,6 +708,13 @@ export async function getPublicPaymentMethods(): Promise<PublicPaymentMethodItem
   }
 }
 
+// Helper to check valid UUID
+function isValidUUID(str: string | null | undefined): boolean {
+  if (!str) return false
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+  return uuidRegex.test(str)
+}
+
 // ==============================================================================
 // 6. PUBLIC DONATION CONFIRMATION SUBMISSION (PRD Section 14 & 15)
 // ==============================================================================
@@ -724,14 +731,18 @@ export async function submitPublicDonationAction(formData: FormData) {
   const { user } = authData
   const supabase = await createClient()
 
-  const campaignId = (formData.get('campaign_id') as string) || null
-  const paymentMethodId = (formData.get('payment_method_id') as string) || null
+  const rawCampaignId = (formData.get('campaign_id') as string) || null
+  const rawPaymentMethodId = (formData.get('payment_method_id') as string) || null
   const donorName = (formData.get('donor_name') as string)?.trim()
   const donorPhone = (formData.get('donor_phone') as string)?.trim() || null
   const donorEmail = (formData.get('donor_email') as string)?.trim() || null
   const amountStr = formData.get('amount') as string
   const userNote = (formData.get('user_note') as string)?.trim() || null
   const proofFile = formData.get('proof_file') as File | null
+
+  // Ensure UUID fields are only passed to Postgres if they are valid UUIDs, otherwise null
+  const campaignId = isValidUUID(rawCampaignId) ? rawCampaignId : null
+  const paymentMethodId = isValidUUID(rawPaymentMethodId) ? rawPaymentMethodId : null
 
   if (!donorName) {
     return { success: false, message: 'Nama donatur wajib diisi.' }

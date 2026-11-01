@@ -147,13 +147,22 @@ export default async function DashboardPage() {
                 Pilih program donasi aktif dan unggah bukti transfer rekening resmi Cetiya.
               </p>
             </div>
-            <Link
-              href="/#program-dana"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-all shrink-0"
-            >
-              <Heart className="w-4 h-4" />
-              <span>Salurkan Donasi</span>
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/dashboard/donasi"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900 text-foreground text-xs font-semibold transition-all shrink-0"
+              >
+                <span>Lihat Riwayat Donasi</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/donasi"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-all shrink-0"
+              >
+                <Heart className="w-4 h-4" />
+                <span>Salurkan Donasi</span>
+              </Link>
+            </div>
           </div>
         </div>
       )}
