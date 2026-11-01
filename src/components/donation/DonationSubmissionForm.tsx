@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import Link from 'next/link'
 import {
   Upload,
   CheckCircle2,
@@ -10,27 +11,47 @@ import {
   Loader2,
   ShieldCheck,
   CreditCard,
-  QrCode,
   FileCheck,
   Copy,
   Check,
+  LogIn,
+  User,
+  Lock,
 } from 'lucide-react'
 import { submitPublicDonationAction, type PublicCampaignItem, type PublicPaymentMethodItem } from '@/lib/public/actions'
+import { createClient as createBrowserClient } from '@/lib/supabase/client'
+
+export interface CurrentDonorUser {
+  id: string
+  email: string
+  fullName: string
+  phoneNumber?: string | null
+}
 
 interface DonationSubmissionFormProps {
   campaign: PublicCampaignItem
   paymentMethods: PublicPaymentMethodItem[]
+  currentUser: CurrentDonorUser | null
 }
 
 const PRESET_AMOUNTS = [50000, 100000, 250000, 500000, 1000000, 2500000]
 
-export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSubmissionFormProps) {
+export function DonationSubmissionForm({
+  campaign,
+  paymentMethods,
+  currentUser,
+}: DonationSubmissionFormProps) {
   const router = useRouter()
+
+  // Authenticated user state: initialized from SSR props, verified/hydrated on browser mount
+  const [user, setUser] = useState<CurrentDonorUser | null>(currentUser)
+  const [donorEmail, setDonorEmail] = useState(currentUser?.email || '')
+  const [donorName, setDonorName] = useState(currentUser?.fullName || '')
+  const [donorPhone, setDonorPhone] = useState(currentUser?.phoneNumber || '')
+  const [isAuthChecking, setIsAuthChecking] = useState(!currentUser)
+
   const [selectedMethodId, setSelectedMethodId] = useState<string>(paymentMethods[0]?.id || '')
   const [amount, setAmount] = useState<number | string>('')
-  const [donorName, setDonorName] = useState('')
-  const [donorPhone, setDonorPhone] = useState('')
-  const [donorEmail, setDonorEmail] = useState('')
   const [userNote, setUserNote] = useState('')
   const [proofFile, setProofFile] = useState<File | null>(null)
   const [proofPreview, setProofPreview] = useState<string | null>(null)
@@ -42,6 +63,88 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
     message: string
   } | null>(null)
   const [copiedAccount, setCopiedAccount] = useState<string | null>(null)
+
+  // Hydrate session from client Supabase to ensure email and profile are synchronized
+  useEffect(() => {
+    let isMounted = true
+
+    async function syncAuth() {
+      if (currentUser?.email) {
+        setUser(currentUser)
+        setDonorEmail(currentUser.email)
+        if (currentUser.fullName && !donorName) setDonorName(currentUser.fullName)
+        if (currentUser.phoneNumber && !donorPhone) setDonorPhone(currentUser.phoneNumber)
+        setIsAuthChecking(false)
+        return
+      }
+
+      try {
+        const supabase = createBrowserClient()
+
+        // 1. Check local session
+        const { data: sessionData } = await supabase.auth.getSession()
+        const sessionUser = sessionData?.session?.user
+
+        if (sessionUser && isMounted) {
+          const email = sessionUser.email || ''
+          const fullName = (sessionUser.user_metadata?.full_name as string) || ''
+          const phone = (sessionUser.user_metadata?.phone_number as string) || null
+
+          setUser((prev) => prev || {
+            id: sessionUser.id,
+            email,
+            fullName: fullName || 'Umat Cetiya',
+            phoneNumber: phone,
+          })
+          if (email) setDonorEmail(email)
+          if (fullName) setDonorName((prev) => prev || fullName)
+          if (phone) setDonorPhone((prev) => prev || phone)
+          setIsAuthChecking(false)
+        }
+
+        // 2. Authoritative check
+        const { data: authData } = await supabase.auth.getUser()
+        const verifiedUser = authData?.user
+
+        if (verifiedUser && isMounted) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('full_name, phone_number')
+            .eq('id', verifiedUser.id)
+            .maybeSingle()
+
+          const email = verifiedUser.email || ''
+          const fullName = profile?.full_name || (verifiedUser.user_metadata?.full_name as string) || 'Umat Cetiya'
+          const phone = profile?.phone_number || (verifiedUser.user_metadata?.phone_number as string) || null
+
+          setUser({
+            id: verifiedUser.id,
+            email,
+            fullName,
+            phoneNumber: phone,
+          })
+          if (email) setDonorEmail(email)
+          if (fullName) setDonorName((prev) => prev || fullName)
+          if (phone) setDonorPhone((prev) => prev || phone)
+        } else if (!sessionUser && isMounted && !currentUser) {
+          setUser(null)
+          setDonorEmail('')
+        }
+      } catch (err) {
+        console.error('Error synchronizing session in form:', err)
+      } finally {
+        if (isMounted) {
+          setIsAuthChecking(false)
+        }
+      }
+    }
+
+    syncAuth()
+
+    return () => {
+      isMounted = false
+    }
+  }, [currentUser])
 
   const selectedMethod = paymentMethods.find((m) => m.id === selectedMethodId) || paymentMethods[0]
 
@@ -70,6 +173,15 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
     e.preventDefault()
     setErrorMsg(null)
 
+    // PRD Section 14 Guard: User must be logged in
+    if (!user) {
+      setErrorMsg('Silakan login terlebih dahulu untuk menyalurkan donasi.')
+      setTimeout(() => {
+        router.push(`/login?redirectTo=/donasi/${campaign.slug}`)
+      }, 1500)
+      return
+    }
+
     if (!donorName.trim()) {
       setErrorMsg('Nama donatur wajib diisi.')
       return
@@ -93,7 +205,7 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
     if (selectedMethodId) formData.append('payment_method_id', selectedMethodId)
     formData.append('donor_name', donorName)
     if (donorPhone) formData.append('donor_phone', donorPhone)
-    if (donorEmail) formData.append('donor_email', donorEmail)
+    formData.append('donor_email', donorEmail || user.email)
     formData.append('amount', numAmount.toString())
     if (userNote) formData.append('user_note', userNote)
     formData.append('proof_file', proofFile)
@@ -105,7 +217,7 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
         if (res.requireLogin) {
           setErrorMsg(res.message)
           setTimeout(() => {
-            router.push(`/login?redirect=/donasi/${campaign.slug}`)
+            router.push(`/login?redirectTo=/donasi/${campaign.slug}`)
           }, 1500)
         } else {
           setErrorMsg(res.message)
@@ -125,9 +237,10 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
     }
   }
 
+  // 1. Success confirmation view
   if (successResult) {
     return (
-      <div className="rounded-3xl border-2 border-emerald-500/40 bg-surface p-6 sm:p-8 text-center space-y-5 shadow-lg">
+      <div className="rounded-3xl border border-emerald-500/40 bg-surface p-6 sm:p-8 text-center space-y-5 shadow-lg">
         <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
           <CheckCircle2 className="w-9 h-9" />
         </div>
@@ -152,6 +265,10 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
           <div className="flex justify-between">
             <span className="text-foreground/60">Program:</span>
             <span className="font-sans truncate text-foreground font-medium">{campaign.title}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-foreground/60">Email Donatur:</span>
+            <span className="font-sans truncate text-foreground font-medium">{donorEmail || user?.email}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-foreground/60">Nominal:</span>
@@ -180,17 +297,68 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
             onClick={() => router.push('/dashboard/donasi')}
             className="px-5 py-2.5 rounded-xl bg-cetiya-blue hover:bg-cetiya-blue-light text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
-            Lihat Status di Dashboard
+            Lihat Status di Riwayat Donasi
           </button>
         </div>
       </div>
     )
   }
 
+  // 2. Authentication Loading Check
+  if (isAuthChecking) {
+    return (
+      <div className="rounded-3xl border border-border-subtle bg-surface p-8 text-center space-y-3">
+        <Loader2 className="w-7 h-7 animate-spin mx-auto text-aryavamsa-gold" />
+        <p className="text-xs font-medium text-foreground/70">Memeriksa status akun...</p>
+      </div>
+    )
+  }
+
+  // 3. User NOT Logged In View (PRD Section 14)
+  // Form donasi TIDAK ditampilkan langsung saat belum login. Tampilkan arahan login yang bersih dan informatif.
+  if (!user) {
+    return (
+      <div className="rounded-3xl border border-border-subtle bg-surface p-6 sm:p-8 space-y-6 shadow-sm text-center font-sans">
+        <div className="w-14 h-14 rounded-full bg-aryavamsa-gold-pale text-aryavamsa-gold-dark flex items-center justify-center mx-auto shadow-2xs">
+          <Lock className="w-7 h-7" />
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="font-serif text-xl sm:text-2xl font-bold text-cetiya-blue-dark">
+            Masuk untuk Melakukan Donasi
+          </h3>
+          <p className="text-xs sm:text-sm text-foreground/75 max-w-md mx-auto leading-relaxed">
+            Untuk melakukan penyaluran dana dan mengirimkan bukti transfer, silakan masuk ke akun Anda terlebih dahulu agar donasi tercatat di sistem pembukuan dan riwayat donasi Anda.
+          </p>
+        </div>
+
+        {/* CTA Buttons */}
+        <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href={`/login?redirectTo=/donasi/${campaign.slug}`}
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer"
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Masuk ke Akun</span>
+          </Link>
+
+          <Link
+            href={`/register?redirectTo=/donasi/${campaign.slug}`}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-surface hover:bg-surface-muted border border-border-subtle text-foreground text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+          >
+            <User className="w-4 h-4 text-aryavamsa-gold-dark" />
+            <span>Daftar Akun Baru</span>
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  // 4. Logged-in User Form (Sederhana, bersih, dan natural)
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* 1. Payment Account Selector & Details */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-surface border-2 border-aryavamsa-gold/30 shadow-xs space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6 font-sans">
+      {/* 1. Rekening Penyaluran Dana */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-4">
         <div className="flex items-center gap-2">
           <CreditCard className="w-4 h-4 text-aryavamsa-gold-dark" />
           <h3 className="font-serif text-base sm:text-lg font-bold text-cetiya-blue-dark">
@@ -271,7 +439,7 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
         )}
       </div>
 
-      {/* 2. Amount Selection */}
+      {/* 2. Nominal Donasi */}
       <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-4">
         <h3 className="font-serif text-base sm:text-lg font-bold text-cetiya-blue-dark">
           2. Nominal Donasi
@@ -312,7 +480,7 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
         </div>
       </div>
 
-      {/* 3. Donor Identity */}
+      {/* 3. Identitas & Pelimpahan Jasa */}
       <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-4">
         <h3 className="font-serif text-base sm:text-lg font-bold text-cetiya-blue-dark">
           3. Identitas & Pelimpahan Jasa
@@ -342,6 +510,8 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
                 className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-border-subtle bg-surface text-xs sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-aryavamsa-gold"
               />
             </div>
+
+            {/* Email Field: Tampilan normal seperti input lainnya, langsung terisi otomatis */}
             <div>
               <label className="text-xs font-medium text-foreground/80">Email</label>
               <input
@@ -367,7 +537,7 @@ export function DonationSubmissionForm({ campaign, paymentMethods }: DonationSub
         </div>
       </div>
 
-      {/* 4. Upload Transfer Proof */}
+      {/* 4. Lampirkan Bukti Transfer */}
       <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-4">
         <h3 className="font-serif text-base sm:text-lg font-bold text-cetiya-blue-dark">
           4. Lampirkan Bukti Transfer *

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { DonationSubmissionForm } from '@/components/donation/DonationSubmissionForm'
+import { getCurrentUserWithProfile } from '@/lib/auth/actions'
 import {
   getPublicCampaignBySlug,
   getPublicCampaigns,
@@ -19,7 +20,7 @@ import {
   Calendar,
 } from 'lucide-react'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 interface DonasiDetailPageProps {
   params: Promise<{ slug: string }>
@@ -48,15 +49,31 @@ function formatDate(dateStr: string) {
 
 export default async function DonasiDetailPage({ params }: DonasiDetailPageProps) {
   const { slug } = await params
-  const [campaign, paymentMethods, allCampaigns] = await Promise.all([
+  const [campaign, paymentMethods, allCampaigns, authData] = await Promise.all([
     getPublicCampaignBySlug(slug),
     getPublicPaymentMethods(),
     getPublicCampaigns(4),
+    getCurrentUserWithProfile(),
   ])
 
   if (!campaign) {
     notFound()
   }
+
+  const currentUser = authData
+    ? {
+        id: authData.user.id,
+        email: authData.user.email || '',
+        fullName:
+          authData.profile?.full_name ||
+          (authData.user.user_metadata?.full_name as string) ||
+          '',
+        phoneNumber:
+          authData.profile?.phone_number ||
+          (authData.user.user_metadata?.phone_number as string) ||
+          null,
+      }
+    : null
 
   const related = allCampaigns.filter((c) => c.slug !== slug).slice(0, 3)
 
@@ -223,20 +240,14 @@ export default async function DonasiDetailPage({ params }: DonasiDetailPageProps
               )}
             </div>
 
-            {/* Right 5 Columns: Interactive Donation Confirmation Form */}
+            {/* Right 5 Columns: Interactive Donation Confirmation Form / Auth Guard */}
             <div className="lg:col-span-5 space-y-6">
               <div className="sticky top-24 space-y-4">
-                <div className="p-4 rounded-2xl bg-surface border border-border-subtle text-xs text-foreground/75 flex items-center gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>
-                    Formulir Konfirmasi Bukti Transfer Donasi (PRD Sec. 14)
-                  </span>
-                </div>
-
-                {/* The Interactive Form Component */}
+                {/* The Interactive Form Component with Auth Guard */}
                 <DonationSubmissionForm
                   campaign={campaign}
                   paymentMethods={paymentMethods}
+                  currentUser={currentUser}
                 />
               </div>
             </div>

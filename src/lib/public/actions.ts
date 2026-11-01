@@ -735,7 +735,8 @@ export async function submitPublicDonationAction(formData: FormData) {
   const rawPaymentMethodId = (formData.get('payment_method_id') as string) || null
   const donorName = (formData.get('donor_name') as string)?.trim()
   const donorPhone = (formData.get('donor_phone') as string)?.trim() || null
-  const donorEmail = (formData.get('donor_email') as string)?.trim() || null
+  // Enforce logged in user email to prevent email tampering
+  const donorEmail = user.email || (formData.get('donor_email') as string)?.trim() || null
   const amountStr = formData.get('amount') as string
   const userNote = (formData.get('user_note') as string)?.trim() || null
   const proofFile = formData.get('proof_file') as File | null

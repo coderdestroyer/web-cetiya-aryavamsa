@@ -9,7 +9,7 @@ import { LogIn, ArrowLeft, AlertCircle, Lock, Mail, Loader2, Eye, EyeOff, Shield
 
 function LoginForm() {
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirectTo') || '/dashboard'
+  const redirectTo = searchParams.get('redirectTo') || searchParams.get('redirect') || '/dashboard'
 
   const [state, formAction, isPending] = useActionState(loginAction, null)
   const [showPassword, setShowPassword] = useState(false)
