@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { getCurrentUserWithProfile } from '@/lib/auth/actions'
 import { getMyDonationDetail } from '@/lib/user-donations/actions'
+import { DonationDetailPaymentQr } from '@/components/dashboard/donations/DonationDetailPaymentQr'
 import {
   ArrowLeft,
   Heart,
@@ -193,11 +194,21 @@ export default async function UserDonationDetailPage({ params }: UserDonationDet
             )}
 
             {donation.payment_method && (
-              <div className="flex justify-between py-2 border-b border-border-subtle">
-                <span className="text-foreground/60">Rekening Tujuan:</span>
-                <span className="text-foreground text-right">
-                  {donation.payment_method.bank_name} - {donation.payment_method.account_number}
-                </span>
+              <div className="py-2 border-b border-border-subtle space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-foreground/60">Rekening Tujuan:</span>
+                  <span className="text-foreground text-right font-medium">
+                    {donation.payment_method.bank_name} - {donation.payment_method.account_number}
+                  </span>
+                </div>
+                {donation.payment_method.qr_image_url && (
+                  <DonationDetailPaymentQr
+                    bankName={donation.payment_method.bank_name}
+                    accountNumber={donation.payment_method.account_number}
+                    accountHolder={donation.payment_method.account_holder}
+                    qrImageUrl={donation.payment_method.qr_image_url}
+                  />
+                )}
               </div>
             )}
 

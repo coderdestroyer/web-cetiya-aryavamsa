@@ -17,9 +17,12 @@ import {
   LogIn,
   User,
   Lock,
+  ZoomIn,
+  Maximize2,
 } from 'lucide-react'
 import { submitPublicDonationAction, type PublicCampaignItem, type PublicPaymentMethodItem } from '@/lib/public/actions'
 import { createClient as createBrowserClient } from '@/lib/supabase/client'
+import { QrCodeModal } from '@/components/donation/QrCodeModal'
 
 export interface CurrentDonorUser {
   id: string
@@ -63,6 +66,7 @@ export function DonationSubmissionForm({
     message: string
   } | null>(null)
   const [copiedAccount, setCopiedAccount] = useState<string | null>(null)
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false)
 
   // Hydrate session from client Supabase to ensure email and profile are synchronized
   useEffect(() => {
@@ -421,21 +425,61 @@ export function DonationSubmissionForm({
             </div>
 
             {selectedMethod.qr_image_url && (
-              <div className="pt-3 border-t border-border-subtle flex items-center gap-4">
-                <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-border-subtle bg-white p-1 shrink-0">
-                  <Image
-                    src={selectedMethod.qr_image_url}
-                    alt="QRIS Cetiya"
-                    fill
-                    className="object-contain"
-                  />
+              <div className="pt-3 border-t border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsQrModalOpen(true)}
+                    className="relative w-20 h-20 rounded-xl overflow-hidden border-2 border-aryavamsa-gold/40 hover:border-aryavamsa-gold bg-white p-1 shrink-0 group cursor-pointer transition-all shadow-2xs hover:shadow-md"
+                    title="Klik untuk memperbesar QR Code"
+                  >
+                    <Image
+                      src={selectedMethod.qr_image_url}
+                      alt={`QRIS ${selectedMethod.bank_name}`}
+                      fill
+                      className="object-contain group-hover:scale-105 transition-transform duration-200"
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                      <Maximize2 className="w-5 h-5 drop-shadow" />
+                    </div>
+                  </button>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-cetiya-blue-dark">QRIS Pembayaran Resmi</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        Bisa Scan
+                      </span>
+                    </div>
+                    <p className="text-xs text-foreground/75 leading-relaxed max-w-sm">
+                      Pindai QRIS di atas melalui m-Banking atau E-Wallet pilihan Anda.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsQrModalOpen(true)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-aryavamsa-gold-dark hover:text-buddha-bronze transition-colors cursor-pointer"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                      <span>Klik untuk Perbesar QRIS</span>
+                    </button>
+                  </div>
                 </div>
-                <p className="text-xs text-foreground/75 leading-relaxed">
-                  Pindai barcode QRIS resmi di atas menggunakan aplikasi e-wallet atau mobile banking Anda.
-                </p>
               </div>
             )}
           </div>
+        )}
+
+        {/* Modal Popup QR Code Preview */}
+        {selectedMethod?.qr_image_url && (
+          <QrCodeModal
+            isOpen={isQrModalOpen}
+            onClose={() => setIsQrModalOpen(false)}
+            bankName={selectedMethod.bank_name}
+            accountNumber={selectedMethod.account_number}
+            accountHolder={selectedMethod.account_holder}
+            qrImageUrl={selectedMethod.qr_image_url}
+            instructions={selectedMethod.instructions}
+          />
         )}
       </div>
 

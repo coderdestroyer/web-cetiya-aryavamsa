@@ -33,6 +33,7 @@ export interface UserDonationItem {
     bank_name: string
     account_number: string
     account_holder: string
+    qr_image_url?: string | null
   } | null
   verifications?: Array<{
     id: string
@@ -138,7 +139,7 @@ export async function getMyDonationsList(
       created_at,
       updated_at,
       campaign:donation_campaigns(id, title, slug),
-      payment_method:payment_methods(id, bank_name, account_number, account_holder),
+      payment_method:payment_methods(id, bank_name, account_number, account_holder, qr_image_url),
       verifications:donation_verifications(
         id,
         previous_status,
@@ -220,7 +221,7 @@ export async function getMyDonationDetail(id: string): Promise<UserDonationItem 
       created_at,
       updated_at,
       campaign:donation_campaigns(id, title, slug),
-      payment_method:payment_methods(id, bank_name, account_number, account_holder),
+      payment_method:payment_methods(id, bank_name, account_number, account_holder, qr_image_url),
       verifications:donation_verifications(
         id,
         previous_status,

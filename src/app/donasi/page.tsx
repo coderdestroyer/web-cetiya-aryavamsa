@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { getPublicCampaigns, getPublicPaymentMethods } from '@/lib/public/actions'
+import { PublicPaymentMethodsList } from '@/components/donation/PublicPaymentMethodsList'
 import {
   Heart,
   ShieldCheck,
@@ -181,48 +182,7 @@ export default async function DonasiPage() {
           </div>
 
           {/* Payment Methods Section */}
-          <div className="mt-16 p-8 rounded-3xl bg-surface border-2 border-aryavamsa-gold/30 shadow-md space-y-6">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" />
-              <h3 className="font-serif text-xl font-bold text-cetiya-blue-dark">
-                Daftar Rekening & Kanal Pembayaran Resmi
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {paymentMethods.map((pm) => (
-                <div
-                  key={pm.id}
-                  className="p-5 rounded-2xl bg-surface-muted border border-border-subtle flex flex-col justify-between space-y-3"
-                >
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-buddha-bronze uppercase tracking-wider">
-                      {pm.bank_name}
-                    </span>
-                    <div className="font-mono text-xl font-bold text-cetiya-blue-dark">
-                      {pm.account_number}
-                    </div>
-                    <div className="text-xs text-foreground/75">
-                      Atas Nama: <strong className="text-foreground">{pm.account_holder}</strong>
-                    </div>
-                  </div>
-
-                  {pm.instructions && (
-                    <p className="text-xs text-foreground/65 leading-relaxed">
-                      {pm.instructions}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="text-xs text-foreground/70 flex items-center gap-2 pt-2 border-t border-border-subtle">
-              <CheckCircle2 className="w-4 h-4 text-aryavamsa-gold-dark shrink-0" />
-              <span>
-                Setiap donasi diverifikasi oleh Bendahara Cetiya Aryavamsa dan tercatat secara transparan pada Buku Kas Umum.
-              </span>
-            </div>
-          </div>
+          <PublicPaymentMethodsList paymentMethods={paymentMethods} />
         </section>
       </main>
 

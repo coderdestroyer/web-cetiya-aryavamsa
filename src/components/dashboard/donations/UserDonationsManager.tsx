@@ -26,7 +26,10 @@ import {
   ArrowRight,
   PlusCircle,
   ShieldCheck,
+  QrCode,
+  ZoomIn,
 } from 'lucide-react'
+import { QrCodeModal } from '@/components/donation/QrCodeModal'
 
 interface UserDonationsManagerProps {
   initialDonations: UserDonationItem[]
@@ -65,6 +68,12 @@ export function UserDonationsManager({ initialDonations, stats }: UserDonationsM
   const [currentPage, setCurrentPage] = useState(1)
 
   const [inspectingDonation, setInspectingDonation] = useState<UserDonationItem | null>(null)
+  const [qrModalData, setQrModalData] = useState<{
+    bankName: string
+    accountNumber: string
+    accountHolder: string
+    qrImageUrl: string
+  } | null>(null)
 
   // Filter & Search Logic
   const filteredDonations = useMemo(() => {
@@ -481,7 +490,7 @@ export function UserDonationsManager({ initialDonations, stats }: UserDonationsM
 
       {/* 5. Detail / Inspection Modal */}
       {inspectingDonation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="relative w-full max-w-2xl rounded-3xl bg-surface border border-border-subtle shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             {/* Modal Header */}
             <div className="p-5 border-b border-border-subtle flex items-center justify-between bg-surface-muted/30">
@@ -574,6 +583,29 @@ export function UserDonationsManager({ initialDonations, stats }: UserDonationsM
                         {inspectingDonation.payment_method?.account_number}
                       </span>
                     </div>
+
+                    {inspectingDonation.payment_method?.qr_image_url && (
+                      <div className="pt-2 border-t border-border-subtle flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-xs text-foreground/80">
+                          <QrCode className="w-4 h-4 text-aryavamsa-gold-dark" />
+                          <span className="font-semibold text-cetiya-blue-dark">QRIS Tersedia</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setQrModalData({
+                            bankName: inspectingDonation.payment_method!.bank_name,
+                            accountNumber: inspectingDonation.payment_method!.account_number,
+                            accountHolder: inspectingDonation.payment_method!.account_holder,
+                            qrImageUrl: inspectingDonation.payment_method!.qr_image_url!,
+                          })}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border-subtle text-xs font-semibold text-cetiya-blue hover:text-cetiya-blue-dark hover:bg-surface-muted transition-colors cursor-pointer shadow-2xs"
+                        >
+                          <ZoomIn className="w-3.5 h-3.5 text-aryavamsa-gold-dark" />
+                          <span>Perbesar QRIS</span>
+                        </button>
+                      </div>
+                    )}
+
                     <div className="pt-1">
                       <span className="text-foreground/60 block">Nominal Donasi:</span>
                       <span className="font-serif text-xl font-bold text-aryavamsa-gold-dark">
@@ -664,6 +696,18 @@ export function UserDonationsManager({ initialDonations, stats }: UserDonationsM
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal Popup QR Code Preview */}
+      {qrModalData && (
+        <QrCodeModal
+          isOpen={Boolean(qrModalData)}
+          onClose={() => setQrModalData(null)}
+          bankName={qrModalData.bankName}
+          accountNumber={qrModalData.accountNumber}
+          accountHolder={qrModalData.accountHolder}
+          qrImageUrl={qrModalData.qrImageUrl}
+        />
       )}
     </div>
   )
