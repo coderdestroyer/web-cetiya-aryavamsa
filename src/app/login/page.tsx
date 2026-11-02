@@ -100,6 +100,12 @@ function LoginForm() {
             >
               Kata Sandi
             </label>
+            <Link
+              href="/forgot-password"
+              className="text-[11px] font-semibold text-aryavamsa-gold-dark hover:text-cetiya-blue transition-colors"
+            >
+              Lupa Kata Sandi?
+            </Link>
           </div>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">

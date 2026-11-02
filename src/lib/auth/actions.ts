@@ -1,8 +1,14 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { loginSchema, registerSchema } from './schemas'
+import {
+  loginSchema,
+  registerSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from './schemas'
 import type { UserRole } from '@/types/database'
 
 export interface AuthState {
@@ -132,6 +138,89 @@ export async function logoutAction() {
   const supabase = await createClient()
   await supabase.auth.signOut()
   redirect('/login')
+}
+
+export async function forgotPasswordAction(
+  prevState: AuthState | null,
+  formData: FormData
+): Promise<AuthState> {
+  const email = formData.get('email') as string
+
+  const validated = forgotPasswordSchema.safeParse({ email })
+  if (!validated.success) {
+    return {
+      success: false,
+      message: 'Mohon periksa alamat email yang Anda masukkan.',
+      errors: validated.error.flatten().fieldErrors,
+    }
+  }
+
+  // Determine origin from request headers to construct redirectTo callback
+  const headerList = await headers()
+  const origin = headerList.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const redirectTo = `${origin}/auth/callback?next=/reset-password`
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resetPasswordForEmail(validated.data.email, {
+    redirectTo,
+  })
+
+  if (error) {
+    console.error('Supabase resetPasswordForEmail error:', error)
+    let friendly = error.message
+    if (error.message.includes('Error sending recovery email')) {
+      friendly = 'Gagal mengirim email pemulihan. Pastikan pengaturan SMTP di Supabase sudah benar dan kredensial valid.'
+    }
+    return {
+      success: false,
+      message: friendly || 'Gagal mengirim instruksi pemulihan kata sandi.',
+    }
+  }
+
+  return {
+    success: true,
+    message: 'Tautan pemulihan kata sandi telah dikirimkan ke email Anda. Silakan periksa kotak masuk atau folder spam.',
+  }
+}
+
+export async function resetPasswordAction(
+  prevState: AuthState | null,
+  formData: FormData
+): Promise<AuthState> {
+  const password = formData.get('password') as string
+  const confirmPassword = formData.get('confirmPassword') as string
+
+  const validated = resetPasswordSchema.safeParse({ password, confirmPassword })
+  if (!validated.success) {
+    return {
+      success: false,
+      message: 'Mohon periksa kata sandi baru yang Anda masukkan.',
+      errors: validated.error.flatten().fieldErrors,
+    }
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({
+    password: validated.data.password,
+  })
+
+  if (error) {
+    let friendly = error.message
+    if (error.message.includes('Auth session missing')) {
+      friendly = 'Sesi pemulihan tidak valid atau telah kedaluwarsa. Silakan ajukan tautan reset baru.'
+    } else if (error.message.includes('Password should be')) {
+      friendly = 'Kata sandi baru terlalu lemah. Gunakan minimal 6 karakter.'
+    }
+    return {
+      success: false,
+      message: friendly,
+    }
+  }
+
+  return {
+    success: true,
+    message: 'Kata sandi Anda berhasil diperbarui! Anda kini dapat masuk kembali.',
+  }
 }
 
 export async function getCurrentUserWithProfile() {

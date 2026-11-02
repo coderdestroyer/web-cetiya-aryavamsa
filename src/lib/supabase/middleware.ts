@@ -50,8 +50,9 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  // 2. Redirect logged-in users away from /login and /register to /dashboard
-  if ((pathname === '/login' || pathname === '/register') && user) {
+  // 2. Redirect logged-in users away from /login, /register, and /forgot-password to /dashboard
+  // Note: /reset-password is kept accessible for password recovery sessions
+  if ((pathname === '/login' || pathname === '/register' || pathname === '/forgot-password') && user) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     return NextResponse.redirect(url)
