@@ -2,7 +2,8 @@
 
 import { type ReactNode } from 'react'
 import { Modal } from './Modal'
-import { AlertCircle, AlertTriangle, Check, Loader2, Trash2 } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Check, Trash2 } from 'lucide-react'
+import { CetiyaSpinner } from './CetiyaSpinner'
 
 export type ConfirmVariant = 'danger' | 'warning' | 'info' | 'success'
 
@@ -112,7 +113,7 @@ export function ConfirmModal({
             onClick={onConfirm}
             className={`w-full sm:w-1/2 py-2.5 rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer flex items-center justify-center gap-1.5 ${styles.confirmBtn}`}
           >
-            {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />}
+            {isLoading && <CetiyaSpinner size="xs" variant="white" />}
             <span>{confirmText}</span>
           </button>
         </div>

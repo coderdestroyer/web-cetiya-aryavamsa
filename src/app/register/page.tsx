@@ -4,7 +4,8 @@ import { useState, useActionState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { registerAction } from '@/lib/auth/actions'
-import { UserPlus, ArrowLeft, AlertCircle, CheckCircle2, Lock, Mail, User, Phone, Shield, Sparkles, Loader2, Eye, EyeOff } from 'lucide-react'
+import { UserPlus, ArrowLeft, AlertCircle, CheckCircle2, Lock, Mail, User, Phone, Shield, Sparkles, Eye, EyeOff } from 'lucide-react'
+import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
 
 export default function RegisterPage() {
   const [state, formAction, isPending] = useActionState(registerAction, null)
@@ -251,7 +252,7 @@ export default function RegisterPage() {
                 >
                   {isPending ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-white" />
+                      <CetiyaSpinner size="sm" variant="white" />
                       <span>Mendaftarkan Akun Anda...</span>
                     </>
                   ) : (

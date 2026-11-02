@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
-  Loader2,
   Eye,
   EyeOff,
   ChevronRight,
@@ -21,6 +20,7 @@ import {
   HelpCircle,
   ArrowRight,
 } from 'lucide-react'
+import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
 import {
   updateProfileInfoAction,
   changeEmailAction,
@@ -389,7 +389,7 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
               >
                 {isPendingInfo ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <CetiyaSpinner size="sm" variant="white" />
                     <span>Menyimpan Perubahan...</span>
                   </>
                 ) : (
@@ -510,7 +510,7 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
               >
                 {isPendingEmail ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <CetiyaSpinner size="sm" variant="white" />
                     <span>Memproses Permintaan...</span>
                   </>
                 ) : (
@@ -646,7 +646,7 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
               >
                 {isPendingPassword ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <CetiyaSpinner size="sm" variant="white" />
                     <span>Menyimpan Kata Sandi...</span>
                   </>
                 ) : (

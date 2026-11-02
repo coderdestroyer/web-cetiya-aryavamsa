@@ -61,3 +61,17 @@ body {
 h1, h2, h3, h4, .font-serif {
   font-family: var(--font-serif, Georgia, serif);
 }
+
+/* Custom Dual-Ring Spinner Animations */
+@keyframes spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-spin-reverse {
+  animation: spin-reverse 1.1s linear infinite;
+}

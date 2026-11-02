@@ -8,7 +8,6 @@ import {
   Upload,
   CheckCircle2,
   AlertCircle,
-  Loader2,
   ShieldCheck,
   CreditCard,
   FileCheck,
@@ -20,6 +19,7 @@ import {
   ZoomIn,
   Maximize2,
 } from 'lucide-react'
+import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
 import { submitPublicDonationAction, type PublicCampaignItem, type PublicPaymentMethodItem } from '@/lib/public/actions'
 import { createClient as createBrowserClient } from '@/lib/supabase/client'
 import { QrCodeModal } from '@/components/donation/QrCodeModal'
@@ -311,8 +311,8 @@ export function DonationSubmissionForm({
   // 2. Authentication Loading Check
   if (isAuthChecking) {
     return (
-      <div className="rounded-3xl border border-border-subtle bg-surface p-8 text-center space-y-3">
-        <Loader2 className="w-7 h-7 animate-spin mx-auto text-aryavamsa-gold" />
+      <div className="rounded-3xl border border-border-subtle bg-surface p-12 text-center space-y-3 flex flex-col items-center justify-center min-h-[260px]">
+        <CetiyaSpinner size="md" variant="brand" />
         <p className="text-xs font-medium text-foreground/70">Memeriksa status akun...</p>
       </div>
     )
@@ -645,7 +645,7 @@ export function DonationSubmissionForm({
       >
         {loading ? (
           <>
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <CetiyaSpinner size="sm" variant="white" />
             <span>Memproses Bukti Donasi...</span>
           </>
         ) : (

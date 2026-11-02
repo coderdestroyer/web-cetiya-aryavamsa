@@ -5,7 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { loginAction } from '@/lib/auth/actions'
-import { LogIn, ArrowLeft, AlertCircle, Lock, Mail, Loader2, Eye, EyeOff, ShieldCheck, Sparkles } from 'lucide-react'
+import { LogIn, ArrowLeft, AlertCircle, Lock, Mail, Eye, EyeOff, ShieldCheck, Sparkles } from 'lucide-react'
+import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
 
 function LoginForm() {
   const searchParams = useSearchParams()
@@ -138,7 +139,7 @@ function LoginForm() {
           >
             {isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                <CetiyaSpinner size="sm" variant="white" />
                 <span>Memproses Masuk...</span>
               </>
             ) : (
@@ -168,7 +169,7 @@ function LoginForm() {
 function LoginFormFallback() {
   return (
     <div className="bg-surface border border-border-subtle rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center py-16 gap-3 text-foreground/60 font-sans">
-      <Loader2 className="w-6 h-6 animate-spin text-aryavamsa-gold" />
+      <CetiyaSpinner size="md" variant="brand" />
       <span className="text-xs">Memuat formulir masuk...</span>
     </div>
   )

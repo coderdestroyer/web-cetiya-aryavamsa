@@ -8,12 +8,12 @@ import {
   Heart,
   Upload,
   X,
-  Loader2,
   Image as ImageIcon,
   Target,
   FileText,
   Sparkles,
 } from 'lucide-react'
+import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
 
 type CampaignRow = Database['public']['Tables']['donation_campaigns']['Row']
 
@@ -311,7 +311,7 @@ export function CampaignModal({
             disabled={isPending}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-cetiya-blue hover:bg-cetiya-blue-light text-white text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer border border-cetiya-blue-light/30"
           >
-            {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />}
+            {isPending && <CetiyaSpinner size="xs" variant="white" />}
             <span>{campaign ? 'Simpan Perubahan' : 'Buat Program'}</span>
           </button>
         </div>

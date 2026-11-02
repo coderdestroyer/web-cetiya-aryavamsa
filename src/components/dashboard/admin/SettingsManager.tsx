@@ -32,7 +32,6 @@ import {
   ExternalLink,
   Copy,
   Save,
-  Loader2,
   Sparkles,
 } from 'lucide-react'
 

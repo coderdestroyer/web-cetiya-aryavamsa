@@ -5,7 +5,8 @@ import type { UserRole } from '@/types/database'
 import type { ProfileItem } from './UsersTable'
 import { updateUserProfileAndRoleAction } from '@/lib/admin/actions'
 import { Modal } from '@/components/ui/Modal'
-import { Pencil, User, Phone, Shield, Loader2 } from 'lucide-react'
+import { Pencil, User, Phone, Shield } from 'lucide-react'
+import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
 
 interface EditUserModalProps {
   isOpen: boolean
@@ -167,7 +168,7 @@ export function EditUserModal({
             disabled={isPending}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-cetiya-blue hover:bg-cetiya-blue-light text-white text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer"
           >
-            {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />}
+            {isPending && <CetiyaSpinner size="xs" variant="white" />}
             <span>Simpan Perubahan</span>
           </button>
         </div>
