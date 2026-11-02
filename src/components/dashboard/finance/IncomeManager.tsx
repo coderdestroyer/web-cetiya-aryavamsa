@@ -10,6 +10,7 @@ import {
   saveFinancialCategoryAction,
 } from '@/lib/finance/actions'
 import { formatCurrency, formatDateIndo } from '@/lib/finance/utils'
+import { toast } from 'sonner'
 import {
   Search,
   Plus,
@@ -49,7 +50,6 @@ export function IncomeManager({
   // Modals
   const [isIncomeModalOpen, setIsIncomeModalOpen] = useState(false)
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false)
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const [isPending, startTransition] = useTransition()
 
@@ -93,8 +93,8 @@ export function IncomeManager({
   const handleSaveIncomeSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
-    setStatusMessage(null)
 
+    const toastId = toast.loading('Menyimpan pencatatan pemasukan...')
     startTransition(async () => {
       try {
         const res = await saveManualIncomeAction(formData)
@@ -106,12 +106,12 @@ export function IncomeManager({
           }
           setTransactions((prev) => [newTx, ...prev])
           setIsIncomeModalOpen(false)
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: any) {
-        setStatusMessage({ type: 'error', text: err?.message || 'Gagal menyimpan transaksi.' })
+        toast.error(err?.message || 'Gagal menyimpan transaksi.', { id: toastId })
       }
     })
   }
@@ -121,8 +121,8 @@ export function IncomeManager({
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
     formData.set('type', 'PEMASUKAN')
-    setStatusMessage(null)
 
+    const toastId = toast.loading('Menyimpan kategori pemasukan...')
     startTransition(async () => {
       try {
         const res = await saveFinancialCategoryAction(formData)
@@ -137,12 +137,12 @@ export function IncomeManager({
             return [...prev, res.category]
           })
           setIsCategoryModalOpen(false)
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: any) {
-        setStatusMessage({ type: 'error', text: err?.message || 'Gagal menyimpan kategori.' })
+        toast.error(err?.message || 'Gagal menyimpan kategori.', { id: toastId })
       }
     })
   }
@@ -184,33 +184,6 @@ export function IncomeManager({
           </button>
         </div>
       </div>
-
-      {/* Status Alert Banner */}
-      {statusMessage && (
-        <div
-          className={`p-4 rounded-2xl flex items-center justify-between gap-3 text-xs sm:text-sm font-sans transition-all ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border border-rose-200 text-rose-800'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span>{statusMessage.text}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStatusMessage(null)}
-            className="p-1 rounded-lg hover:bg-black/5 text-zinc-500 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Summary Box */}
       <div className="p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">

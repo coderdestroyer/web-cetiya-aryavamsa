@@ -4,6 +4,7 @@ import { useState, useTransition, useMemo } from 'react'
 import type { EnrichedAuditLogRow } from '@/lib/admin/actions'
 import { cleanupExpiredAuditLogsAction } from '@/lib/admin/actions'
 import { Modal } from '@/components/ui/Modal'
+import { toast } from 'sonner'
 import {
   History,
   Search,
@@ -37,12 +38,6 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedLog, setSelectedLog] = useState<EnrichedAuditLogRow | null>(null)
   const [copiedJson, setCopiedJson] = useState(false)
-
-  // Status message for manual or automatic retention cleanup
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   const [isPending, startTransition] = useTransition()
 
@@ -118,7 +113,7 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
 
   // Handle Manual Execution of Retention Auto-Drop
   const handleTriggerRetentionCleanup = () => {
-    setStatusMessage(null)
+    const toastId = toast.loading('Menjalankan pembersihan log retensi...')
     startTransition(async () => {
       try {
         const res = await cleanupExpiredAuditLogsAction()
@@ -130,18 +125,13 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
           setLogs((prev) =>
             prev.filter((l) => new Date(l.created_at) >= oneMonthAgo)
           )
-          setStatusMessage({
-            type: 'success',
-            text: res.message,
-          })
+          toast.success(res.message, { id: toastId })
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Gagal menjalankan pembersihan log.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Gagal menjalankan pembersihan log.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -252,33 +242,6 @@ export function AuditLogsViewer({ initialLogs }: AuditLogsViewerProps) {
           <span>{isPending ? 'Membersihkan...' : 'Jalankan Auto-Drop'}</span>
         </button>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* ============================================================================== */}
       {/* 2. Controls Bar: Search & Category Filters */}

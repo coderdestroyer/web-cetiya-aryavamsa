@@ -8,6 +8,7 @@ import {
 } from '@/lib/content/actions'
 import { PostModal } from './PostModal'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { toast } from 'sonner'
 import Image from 'next/image'
 import {
   Newspaper,
@@ -42,12 +43,6 @@ export function PostsManager({ initialPosts }: PostsManagerProps) {
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | 'BERITA' | 'PENGUMUMAN'>('ALL')
   const [statusFilter, setStatusFilter] = useState<'ALL' | ContentStatus>('ALL')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Status alerts
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   // Modals state
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -110,10 +105,8 @@ export function PostsManager({ initialPosts }: PostsManagerProps) {
       }
       return [saved, ...prev]
     })
-    setStatusMessage({
-      type: 'success',
-      text: `Berita "${saved.title}" berhasil disimpan.`,
-    })
+    const msg = `Berita "${saved.title}" berhasil disimpan.`
+    toast.success(msg)
   }
 
   // Handle Toggle Publish Status
@@ -123,7 +116,7 @@ export function PostsManager({ initialPosts }: PostsManagerProps) {
     const nextStatus: ContentStatus =
       statusTogglingPost.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Mengubah status publikasi berita...')
     startTransition(async () => {
       try {
         const res = await togglePostStatusAction(statusTogglingPost.id, nextStatus)
@@ -133,16 +126,14 @@ export function PostsManager({ initialPosts }: PostsManagerProps) {
               p.id === statusTogglingPost.id ? { ...p, status: nextStatus } : p
             )
           )
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
           setStatusTogglingPost(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Gagal mengubah status publikasi.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Gagal mengubah status publikasi.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -151,22 +142,20 @@ export function PostsManager({ initialPosts }: PostsManagerProps) {
   const handleConfirmDelete = () => {
     if (!deletingPost) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menghapus berita...')
     startTransition(async () => {
       try {
         const res = await deletePostAction(deletingPost.id)
         if (res.success) {
           setPosts((prev) => prev.filter((p) => p.id !== deletingPost.id))
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setDeletingPost(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Gagal menghapus berita.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Gagal menghapus berita.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -225,33 +214,6 @@ export function PostsManager({ initialPosts }: PostsManagerProps) {
           </button>
         </div>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -723,7 +685,7 @@ export function PostsManager({ initialPosts }: PostsManagerProps) {
           setEditingPost(null)
         }}
         onSuccess={handlePostSaved}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* Status Toggle Modal */}

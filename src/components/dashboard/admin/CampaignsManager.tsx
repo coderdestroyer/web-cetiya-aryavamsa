@@ -8,6 +8,7 @@ import {
 } from '@/lib/admin/actions'
 import { CampaignModal } from './CampaignModal'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { toast } from 'sonner'
 import {
   Heart,
   Plus,
@@ -43,12 +44,6 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('ALL')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Status message
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -114,17 +109,14 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
       }
       return [savedCampaign, ...prev]
     })
-    setStatusMessage({
-      type: 'success',
-      text: `Program donasi "${savedCampaign.title}" berhasil disimpan.`,
-    })
+    toast.success(`Program donasi "${savedCampaign.title}" berhasil disimpan.`)
   }
 
   // Handle Toggle Status
   const handleConfirmToggleStatus = () => {
     if (!togglingCampaign) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Mengubah status program donasi...')
     startTransition(async () => {
       try {
         const res = await toggleCampaignStatusAction(
@@ -137,16 +129,14 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
               c.id === togglingCampaign.id ? { ...c, is_active: !c.is_active } : c
             )
           )
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
           setTogglingCampaign(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Terjadi kesalahan sistem.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Terjadi kesalahan sistem.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -155,22 +145,20 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
   const handleConfirmDelete = () => {
     if (!deletingCampaign) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menghapus program donasi...')
     startTransition(async () => {
       try {
         const res = await deleteCampaignAction(deletingCampaign.id)
         if (res.success) {
           setCampaigns((prev) => prev.filter((c) => c.id !== deletingCampaign.id))
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setDeletingCampaign(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Terjadi kesalahan sistem.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Terjadi kesalahan sistem.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -215,33 +203,6 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
           </button>
         </div>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 sm:p-4 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Controls Bar: Responsive Search & Filtering */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-surface p-3 sm:p-4 rounded-2xl border border-border-subtle shadow-xs">
@@ -709,7 +670,7 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
           setEditingCampaign(null)
         }}
         onSuccess={handleSaveSuccess}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* ============================================================================== */}

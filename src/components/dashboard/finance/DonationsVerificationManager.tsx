@@ -6,6 +6,7 @@ import type { EnrichedDonationRow } from '@/lib/finance/actions'
 import { verifyDonationAction } from '@/lib/finance/actions'
 import { formatCurrency, formatDateTimeIndo, formatDateIndo } from '@/lib/finance/utils'
 import type { DonationStatus } from '@/types/database'
+import { toast } from 'sonner'
 import {
   Search,
   Filter,
@@ -47,7 +48,6 @@ export function DonationsVerificationManager({
   const [inspectingDonation, setInspectingDonation] = useState<EnrichedDonationRow | null>(null)
   const [rejectingDonation, setRejectingDonation] = useState<EnrichedDonationRow | null>(null)
   const [rejectionReason, setRejectionReason] = useState('')
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const [isPending, startTransition] = useTransition()
 
@@ -90,7 +90,7 @@ export function DonationsVerificationManager({
 
   // Handle Verify Confirmation
   const handleConfirmVerify = (donation: EnrichedDonationRow) => {
-    setStatusMessage(null)
+    const toastId = toast.loading('Memverifikasi donasi...')
     startTransition(async () => {
       try {
         const res = await verifyDonationAction(donation.id, 'VERIFIED')
@@ -107,15 +107,16 @@ export function DonationsVerificationManager({
                 : d
             )
           )
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
           if (inspectingDonation?.id === donation.id) {
             setInspectingDonation(null)
           }
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: any) {
-        setStatusMessage({ type: 'error', text: err?.message || 'Terjadi kesalahan sistem.' })
+        const msg = err?.message || 'Terjadi kesalahan sistem.'
+        toast.error(msg, { id: toastId })
       }
     })
   }
@@ -125,14 +126,11 @@ export function DonationsVerificationManager({
     if (!rejectingDonation) return
     const reason = rejectionReason.trim()
     if (!reason) {
-      setStatusMessage({
-        type: 'error',
-        text: 'Alasan penolakan donasi wajib diisi.',
-      })
+      toast.error('Alasan penolakan donasi wajib diisi.')
       return
     }
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menolak verifikasi donasi...')
     startTransition(async () => {
       try {
         const res = await verifyDonationAction(rejectingDonation.id, 'REJECTED', reason)
@@ -148,17 +146,18 @@ export function DonationsVerificationManager({
                 : d
             )
           )
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setRejectingDonation(null)
           setRejectionReason('')
           if (inspectingDonation?.id === rejectingDonation.id) {
             setInspectingDonation(null)
           }
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: any) {
-        setStatusMessage({ type: 'error', text: err?.message || 'Terjadi kesalahan sistem.' })
+        const msg = err?.message || 'Terjadi kesalahan sistem.'
+        toast.error(msg, { id: toastId })
       }
     })
   }
@@ -209,33 +208,6 @@ export function DonationsVerificationManager({
           </p>
         </div>
       </div>
-
-      {/* Global Status Alert Banner */}
-      {statusMessage && (
-        <div
-          className={`p-4 rounded-2xl flex items-center justify-between gap-3 text-xs sm:text-sm font-sans transition-all ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border border-rose-200 text-rose-800'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span>{statusMessage.text}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStatusMessage(null)}
-            className="p-1 rounded-lg hover:bg-black/5 text-zinc-500 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">

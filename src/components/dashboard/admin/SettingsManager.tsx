@@ -8,6 +8,7 @@ import {
 } from '@/lib/admin/actions'
 import { SettingModal } from './SettingModal'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { toast } from 'sonner'
 import {
   Settings,
   Plus,
@@ -46,12 +47,6 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
   const [activeTab, setActiveTab] = useState<'all' | 'general' | 'contact' | 'social'>('all')
   const [search, setSearch] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Status notification
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   // Modals state
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -113,17 +108,14 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
       ...prev,
       [saved.key]: saved,
     }))
-    setStatusMessage({
-      type: 'success',
-      text: `Pengaturan "${saved.key}" berhasil disimpan.`,
-    })
+    toast.success(`Pengaturan "${saved.key}" berhasil disimpan.`)
   }
 
   // Handle Delete Setting
   const handleConfirmDelete = () => {
     if (!deletingKey) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menghapus pengaturan website...')
     startTransition(async () => {
       try {
         const res = await deleteWebsiteSettingAction(deletingKey)
@@ -133,16 +125,14 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
             delete next[deletingKey]
             return next
           })
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setDeletingKey(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Terjadi kesalahan sistem.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Terjadi kesalahan sistem.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -204,33 +194,6 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
           </button>
         </div>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 sm:p-4 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Quick Summary Cards (General Info Overview) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -666,7 +629,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
           setEditingItem(null)
         }}
         onSuccess={handleSaveSuccess}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* ============================================================================== */}

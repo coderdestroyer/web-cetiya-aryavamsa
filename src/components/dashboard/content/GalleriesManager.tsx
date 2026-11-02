@@ -7,6 +7,7 @@ import { deleteGalleryAction } from '@/lib/content/actions'
 import { GalleryModal } from './GalleryModal'
 import { GalleryPhotosModal } from './GalleryPhotosModal'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { toast } from 'sonner'
 import Image from 'next/image'
 import {
   Image as ImageIcon,
@@ -42,12 +43,6 @@ export function GalleriesManager({
   const [galleries, setGalleries] = useState<EnrichedGalleryRow[]>(initialGalleries)
   const [search, setSearch] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Status alerts
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   // Modals state
   const [isAlbumModalOpen, setIsAlbumModalOpen] = useState(false)
@@ -103,10 +98,7 @@ export function GalleriesManager({
       }
       return [{ ...saved, images_count: 0, preview_images: [] }, ...prev]
     })
-    setStatusMessage({
-      type: 'success',
-      text: `Album "${saved.title}" berhasil disimpan.`,
-    })
+    toast.success(`Album "${saved.title}" berhasil disimpan.`)
   }
 
   // Handle Photos Updated in an Album
@@ -128,22 +120,20 @@ export function GalleriesManager({
   const handleConfirmDelete = () => {
     if (!deletingGallery) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menghapus album galeri...')
     startTransition(async () => {
       try {
         const res = await deleteGalleryAction(deletingGallery.id)
         if (res.success) {
           setGalleries((prev) => prev.filter((g) => g.id !== deletingGallery.id))
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setDeletingGallery(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Gagal menghapus album.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Gagal menghapus album.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -182,33 +172,6 @@ export function GalleriesManager({
           </button>
         </div>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -449,7 +412,7 @@ export function GalleriesManager({
           setEditingGallery(null)
         }}
         onSuccess={handleGallerySaved}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* Photos Manager Modal */}
@@ -460,7 +423,7 @@ export function GalleriesManager({
           initialImages={photosGallery.preview_images || []}
           onClose={() => setPhotosGallery(null)}
           onImagesUpdated={handleImagesUpdated}
-          onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+          onError={(errMsg) => toast.error(errMsg)}
         />
       )}
 

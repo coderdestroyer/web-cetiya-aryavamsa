@@ -28,6 +28,7 @@ import {
   type ProfileActionResult,
 } from '@/lib/profile/actions'
 import type { UserRole } from '@/types/database'
+import { toast } from 'sonner'
 
 interface ProfileManagerProps {
   user: {
@@ -108,9 +109,15 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
     formData.append('fullName', fullName)
     formData.append('phoneNumber', phoneNumber)
 
+    const toastId = toast.loading('Menyimpan perubahan profil...')
     startTransitionInfo(async () => {
       const res = await updateProfileInfoAction(null, formData)
       setInfoState(res)
+      if (res.success) {
+        toast.success(res.message, { id: toastId })
+      } else {
+        toast.error(res.message, { id: toastId })
+      }
     })
   }
 
@@ -123,12 +130,16 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
     formData.append('newEmail', newEmail)
     formData.append('currentPassword', emailCurrentPassword)
 
+    const toastId = toast.loading('Mengajukan perubahan alamat email...')
     startTransitionEmail(async () => {
       const res = await changeEmailAction(null, formData)
       setEmailState(res)
       if (res.success) {
+        toast.success(res.message, { id: toastId, duration: 6000 })
         setNewEmail('')
         setEmailCurrentPassword('')
+      } else {
+        toast.error(res.message, { id: toastId })
       }
     })
   }
@@ -143,13 +154,17 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
     formData.append('newPassword', newPassword)
     formData.append('confirmPassword', confirmPassword)
 
+    const toastId = toast.loading('Memperbarui kata sandi...')
     startTransitionPassword(async () => {
       const res = await changePasswordAction(null, formData)
       setPasswordState(res)
       if (res.success) {
+        toast.success(res.message, { id: toastId })
         setCurrentPassword('')
         setNewPassword('')
         setConfirmPassword('')
+      } else {
+        toast.error(res.message, { id: toastId })
       }
     })
   }
@@ -283,24 +298,6 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
               </p>
             </div>
 
-            {/* Notification alert */}
-            {infoState && (
-              <div
-                className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-3 ${
-                  infoState.success
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-rose-50 text-rose-800 border-rose-200'
-                }`}
-              >
-                {infoState.success ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                )}
-                <span>{infoState.message}</span>
-              </div>
-            )}
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-semibold text-foreground/80 block mb-1">
@@ -422,24 +419,6 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
               </p>
             </div>
 
-            {/* Notification alert */}
-            {emailState && (
-              <div
-                className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-3 ${
-                  emailState.success
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-rose-50 text-rose-800 border-rose-200'
-                }`}
-              >
-                {emailState.success ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                )}
-                <span>{emailState.message}</span>
-              </div>
-            )}
-
             <div className="space-y-4">
               {/* Current Email Display */}
               <div>
@@ -560,24 +539,6 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
                 Gunakan kombinasi kata sandi yang kuat demi melindungi privasi akun dan data riwayat donasi Anda.
               </p>
             </div>
-
-            {/* Notification alert */}
-            {passwordState && (
-              <div
-                className={`p-4 rounded-2xl border text-xs sm:text-sm flex items-start gap-3 ${
-                  passwordState.success
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-rose-50 text-rose-800 border-rose-200'
-                }`}
-              >
-                {passwordState.success ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                )}
-                <span>{passwordState.message}</span>
-              </div>
-            )}
 
             <div className="space-y-4 max-w-xl">
               {/* Current Password */}

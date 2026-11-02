@@ -8,6 +8,7 @@ import {
 } from '@/lib/admin/actions'
 import { PaymentMethodModal } from './PaymentMethodModal'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { toast } from 'sonner'
 import {
   CreditCard,
   Plus,
@@ -42,12 +43,6 @@ export function PaymentMethodsManager({ initialMethods }: PaymentMethodsManagerP
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('ALL')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Status message
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   // Modals state
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -122,17 +117,14 @@ export function PaymentMethodsManager({ initialMethods }: PaymentMethodsManagerP
       }
       return [savedMethod, ...prev]
     })
-    setStatusMessage({
-      type: 'success',
-      text: `Metode pembayaran ${savedMethod.bank_name} berhasil disimpan.`,
-    })
+    toast.success(`Metode pembayaran ${savedMethod.bank_name} berhasil disimpan.`)
   }
 
   // Handle Toggle Status
   const handleConfirmToggleStatus = () => {
     if (!togglingMethod) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Mengubah status metode pembayaran...')
     startTransition(async () => {
       try {
         const res = await togglePaymentMethodStatusAction(
@@ -145,16 +137,14 @@ export function PaymentMethodsManager({ initialMethods }: PaymentMethodsManagerP
               m.id === togglingMethod.id ? { ...m, is_active: !m.is_active } : m
             )
           )
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
           setTogglingMethod(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Terjadi kesalahan sistem.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Terjadi kesalahan sistem.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -163,22 +153,20 @@ export function PaymentMethodsManager({ initialMethods }: PaymentMethodsManagerP
   const handleConfirmDelete = () => {
     if (!deletingMethod) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menghapus metode pembayaran...')
     startTransition(async () => {
       try {
         const res = await deletePaymentMethodAction(deletingMethod.id)
         if (res.success) {
           setMethods((prev) => prev.filter((m) => m.id !== deletingMethod.id))
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setDeletingMethod(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Terjadi kesalahan sistem.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Terjadi kesalahan sistem.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -214,33 +202,6 @@ export function PaymentMethodsManager({ initialMethods }: PaymentMethodsManagerP
           </button>
         </div>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 sm:p-4 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Controls Bar: Responsive Search & Filtering */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-surface p-3 sm:p-4 rounded-2xl border border-border-subtle shadow-xs">
@@ -712,7 +673,7 @@ export function PaymentMethodsManager({ initialMethods }: PaymentMethodsManagerP
           setEditingMethod(null)
         }}
         onSuccess={handleSaveSuccess}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* ============================================================================== */}

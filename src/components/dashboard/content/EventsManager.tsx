@@ -8,6 +8,7 @@ import {
 } from '@/lib/content/actions'
 import { EventModal } from './EventModal'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { toast } from 'sonner'
 import Image from 'next/image'
 import {
   CalendarDays,
@@ -41,12 +42,6 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'ALL' | ContentStatus>('ALL')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Status alerts
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   // Modals state
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -112,10 +107,8 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
       }
       return [saved, ...prev]
     })
-    setStatusMessage({
-      type: 'success',
-      text: `Kegiatan "${saved.title}" berhasil disimpan.`,
-    })
+    const msg = `Kegiatan "${saved.title}" berhasil disimpan.`
+    toast.success(msg)
   }
 
   // Handle Status Toggle (e.g. DRAFT <-> PUBLISHED)
@@ -125,7 +118,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
     const nextStatus: ContentStatus =
       statusTogglingEvent.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Mengubah status kegiatan...')
     startTransition(async () => {
       try {
         const res = await toggleEventStatusAction(statusTogglingEvent.id, nextStatus)
@@ -135,16 +128,14 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
               e.id === statusTogglingEvent.id ? { ...e, status: nextStatus } : e
             )
           )
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
           setStatusTogglingEvent(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Gagal memperbarui status.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Gagal memperbarui status.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -153,22 +144,20 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
   const handleConfirmDelete = () => {
     if (!deletingEvent) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menghapus kegiatan...')
     startTransition(async () => {
       try {
         const res = await deleteEventAction(deletingEvent.id)
         if (res.success) {
           setEvents((prev) => prev.filter((e) => e.id !== deletingEvent.id))
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setDeletingEvent(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Gagal menghapus kegiatan.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Gagal menghapus kegiatan.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -227,33 +216,6 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
           </button>
         </div>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -699,7 +661,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
           setEditingEvent(null)
         }}
         onSuccess={handleEventSaved}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* Status Toggle Modal */}

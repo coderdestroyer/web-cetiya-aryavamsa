@@ -9,6 +9,7 @@ import {
 import { EditUserModal } from './EditUserModal'
 import { CreateUserModal } from './CreateUserModal'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
+import { toast } from 'sonner'
 import {
   Search,
   Pencil,
@@ -57,12 +58,6 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
   const [roleFilter, setRoleFilter] = useState<string>('ALL')
   const [statusFilter, setStatusFilter] = useState<string>('ALL')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Status message
-  const [statusMessage, setStatusMessage] = useState<{
-    type: 'success' | 'error'
-    text: string
-  } | null>(null)
 
   // Modal States
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -120,10 +115,8 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
   // Handle Create User Success callback
   const handleCreateSuccess = (newUser: ProfileItem) => {
     setUsers((prev) => [newUser, ...prev])
-    setStatusMessage({
-      type: 'success',
-      text: `Pengguna ${newUser.full_name} (${newUser.role}) berhasil ditambahkan ke dalam sistem.`,
-    })
+    const msg = `Pengguna ${newUser.full_name} (${newUser.role}) berhasil ditambahkan ke dalam sistem.`
+    toast.success(msg)
   }
 
   // Handle Edit Success callback from EditUserModal
@@ -145,10 +138,8 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
           : item
       )
     )
-    setStatusMessage({
-      type: 'success',
-      text: `Data pengguna ${updated.fullName} berhasil diperbarui.`,
-    })
+    const msg = `Data pengguna ${updated.fullName} berhasil diperbarui.`
+    toast.success(msg)
   }
 
   // Handle Toggle Status (Activate / Deactivate)
@@ -156,8 +147,8 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
     if (!togglingUser) return
 
     const newStatus = !(togglingUser.is_active ?? true)
-    setStatusMessage(null)
 
+    const toastId = toast.loading('Memperbarui status pengguna...')
     startTransition(async () => {
       try {
         const res = await toggleUserStatusAction(togglingUser.id, newStatus)
@@ -167,16 +158,14 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
               item.id === togglingUser.id ? { ...item, is_active: newStatus } : item
             )
           )
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.success(res.message, { id: toastId })
           setTogglingUser(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Terjadi kesalahan.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Terjadi kesalahan.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -185,22 +174,20 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
   const handleConfirmDelete = () => {
     if (!deletingUser) return
 
-    setStatusMessage(null)
+    const toastId = toast.loading('Menghapus data pengguna...')
     startTransition(async () => {
       try {
         const res = await deleteUserAction(deletingUser.id)
         if (res.success) {
           setUsers((prev) => prev.filter((item) => item.id !== deletingUser.id))
-          setStatusMessage({ type: 'success', text: res.message })
+          toast.warning(res.message, { id: toastId })
           setDeletingUser(null)
         } else {
-          setStatusMessage({ type: 'error', text: res.message })
+          toast.error(res.message, { id: toastId })
         }
       } catch (err: unknown) {
-        setStatusMessage({
-          type: 'error',
-          text: err instanceof Error ? err.message : 'Terjadi kesalahan.',
-        })
+        const errMsg = err instanceof Error ? err.message : 'Terjadi kesalahan.'
+        toast.error(errMsg, { id: toastId })
       }
     })
   }
@@ -249,33 +236,6 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
           </button>
         </div>
       </div>
-
-      {/* Alert Notification */}
-      {statusMessage && (
-        <div
-          className={`p-3.5 sm:p-4 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-in fade-in shadow-xs ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            {statusMessage.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
-            <span className="font-semibold leading-relaxed">{statusMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setStatusMessage(null)}
-            className="text-xs opacity-60 hover:opacity-100 p-1 rounded-lg hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Tutup notifikasi"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Controls Bar: Responsive Search & Filtering Bar */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-surface p-3 sm:p-4 rounded-2xl border border-border-subtle shadow-xs">
@@ -776,7 +736,7 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onSuccess={handleCreateSuccess}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* ============================================================================== */}
@@ -788,7 +748,7 @@ export function UsersTable({ initialUsers, currentAdminId }: UsersTableProps) {
         isSelf={editingUser?.id === currentAdminId}
         onClose={() => setEditingUser(null)}
         onSuccess={handleEditSuccess}
-        onError={(errMsg) => setStatusMessage({ type: 'error', text: errMsg })}
+        onError={(errMsg) => toast.error(errMsg)}
       />
 
       {/* ============================================================================== */}
