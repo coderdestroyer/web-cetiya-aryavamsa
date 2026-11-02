@@ -157,15 +157,24 @@ export async function changeEmailAction(
   }
 
   // 2. Request email change via Supabase Auth
+  // Determine origin from request headers to construct safe callback URL
+  const { headers } = await import('next/headers')
+  const headerList = await headers()
+  const origin = headerList.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const emailRedirectTo = `${origin}/auth/callback?next=/dashboard/profil`
+
   const { data: updateData, error: updateError } = await supabase.auth.updateUser(
     { email: newEmail },
-    { emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || ''}/dashboard/profil` }
+    { emailRedirectTo }
   )
 
   if (updateError) {
+    console.error('Supabase updateUser email error:', updateError)
     let msg = updateError.message
     if (msg.includes('already registered')) {
       msg = 'Alamat email ini sudah terdaftar pada akun lain.'
+    } else if (msg.includes('Error sending email change email')) {
+      msg = 'Gagal mengirim email konfirmasi. Pastikan konfigurasi SMTP Supabase Anda sudah aktif dan kredensial valid.'
     }
     return {
       success: false,
