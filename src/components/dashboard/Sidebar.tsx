@@ -23,6 +23,8 @@ import {
   X,
   CreditCard,
   ChevronDown,
+  UserCog,
+  ChevronRight,
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -103,6 +105,14 @@ export function Sidebar({ user, profile }: SidebarProps) {
         { label: 'Metode Pembayaran', href: '/dashboard/admin/metode-pembayaran', icon: CreditCard },
         { label: 'Pengaturan Website', href: '/dashboard/admin/pengaturan', icon: Settings },
         { label: 'Audit Log Aktivitas', href: '/dashboard/admin/audit-log', icon: History },
+      ],
+    },
+    {
+      id: 'profil',
+      title: 'Akun & Profil',
+      icon: UserCog,
+      items: [
+        { label: 'Edit Profil & Keamanan', href: '/dashboard/profil', icon: UserCog },
       ],
     },
   ]
@@ -213,9 +223,17 @@ export function Sidebar({ user, profile }: SidebarProps) {
         </Link>
 
         {/* User Card */}
-        <div className="p-3.5 rounded-2xl bg-surface-muted/60 border border-border-subtle space-y-2 shadow-2xs">
+        <Link
+          href="/dashboard/profil"
+          onClick={() => setMobileOpen(false)}
+          className={`group block p-3.5 rounded-2xl border transition-all ${
+            pathname === '/dashboard/profil'
+              ? 'bg-aryavamsa-gold-pale/40 border-aryavamsa-gold/50 shadow-xs'
+              : 'bg-surface-muted/60 border-border-subtle hover:bg-surface-muted hover:border-aryavamsa-gold/40'
+          }`}
+        >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-cetiya-blue-dark truncate">
+            <span className="text-xs font-bold text-cetiya-blue-dark truncate group-hover:text-cetiya-blue transition-colors">
               {profile.full_name}
             </span>
             <span
@@ -227,7 +245,11 @@ export function Sidebar({ user, profile }: SidebarProps) {
             </span>
           </div>
           <p className="text-[11px] text-foreground/65 truncate">{user.email}</p>
-        </div>
+          <div className="mt-2 pt-2 border-t border-border-subtle/60 flex items-center justify-between text-[10px] font-semibold text-aryavamsa-gold-dark group-hover:text-cetiya-blue transition-colors">
+            <span>Profil & Pengaturan Akun</span>
+            <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </Link>
 
         {/* Primary Standalone Overview Link */}
         <div className="pt-1">

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Menu, X, Heart, LogIn, User, LayoutDashboard, LogOut, ChevronDown } from 'lucide-react'
+import { Menu, X, Heart, LogIn, User, LayoutDashboard, LogOut, ChevronDown, UserCog } from 'lucide-react'
 import { logoutAction } from '@/lib/auth/actions'
 import { createClient as createBrowserClient } from '@/lib/supabase/client'
 
@@ -160,6 +160,14 @@ export function Navbar() {
                     <span>Dashboard</span>
                   </Link>
 
+                  <Link
+                    href="/dashboard/profil"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-foreground/80 hover:text-cetiya-blue hover:bg-surface-muted transition-colors cursor-pointer"
+                  >
+                    <UserCog className="w-4 h-4 text-aryavamsa-gold-dark" />
+                    <span>Profil & Akun</span>
+                  </Link>
+
                   <form action={logoutAction}>
                     <button
                       type="submit"
@@ -263,6 +271,18 @@ export function Navbar() {
                     </div>
                   </div>
                   <span className="text-xs text-aryavamsa-gold-dark font-semibold shrink-0">Dashboard &rarr;</span>
+                </Link>
+
+                <Link
+                  href="/dashboard/profil"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border-subtle bg-surface text-xs font-semibold text-foreground/80 hover:text-cetiya-blue hover:bg-surface-muted transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <UserCog className="w-3.5 h-3.5 text-aryavamsa-gold-dark" />
+                    <span>Profil & Pengaturan Akun</span>
+                  </div>
+                  <span className="text-[10px] text-foreground/50">&rarr;</span>
                 </Link>
 
                 <form action={logoutAction} onSubmit={() => setMobileMenuOpen(false)}>
