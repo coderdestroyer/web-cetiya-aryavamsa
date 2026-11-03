@@ -12,7 +12,38 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (!error) {
-      // Successful auth code exchange (for email recovery or OAuth)
+      // 1. Ensure user profile exists in public.profiles (especially for Google OAuth first-time login)
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      if (user) {
+        const { data: existingProfile } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('id', user.id)
+          .maybeSingle()
+
+        if (!existingProfile) {
+          // Resolve name and avatar from OAuth provider metadata
+          const fullName =
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            user.email?.split('@')[0] ||
+            'Umat Cetiya'
+          const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture || null
+
+          await supabase.from('profiles').insert({
+            id: user.id,
+            full_name: fullName,
+            role: 'USER', // Always defaults to USER as per PRD
+            avatar_url: avatarUrl,
+            phone_number: null,
+          })
+        }
+      }
+
+      // 2. Successful auth code exchange (for email recovery or OAuth)
       const forwardedHost = request.headers.get('x-forwarded-host')
       const isLocalEnv = process.env.NODE_ENV === 'development'
 

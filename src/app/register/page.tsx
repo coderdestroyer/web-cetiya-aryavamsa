@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { registerAction } from '@/lib/auth/actions'
 import { UserPlus, ArrowLeft, AlertCircle, CheckCircle2, Lock, Mail, User, Phone, Shield, Sparkles, Eye, EyeOff } from 'lucide-react'
 import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
+import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton'
 
 export default function RegisterPage() {
   const [state, formAction, isPending] = useActionState(registerAction, null)
@@ -264,6 +265,25 @@ export default function RegisterPage() {
                 </button>
               </div>
             </form>
+          )}
+
+          {/* Google Sign-in Divider (Visible when registration form is shown) */}
+          {!state?.success && (
+            <>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-border-subtle" />
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="bg-surface px-3 text-foreground/50 uppercase tracking-wider font-semibold text-[10px]">
+                    Atau Daftar Cepat Dengan
+                  </span>
+                </div>
+              </div>
+
+              {/* Google Sign-in Button */}
+              <GoogleAuthButton text="Daftar dengan Google" />
+            </>
           )}
 
           {/* Login Link */}

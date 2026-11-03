@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation'
 import { loginAction } from '@/lib/auth/actions'
 import { LogIn, ArrowLeft, AlertCircle, Lock, Mail, Eye, EyeOff, ShieldCheck, Sparkles } from 'lucide-react'
 import { CetiyaSpinner } from '@/components/ui/CetiyaSpinner'
+import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton'
 
 function LoginForm() {
   const searchParams = useSearchParams()
@@ -157,6 +158,21 @@ function LoginForm() {
           </button>
         </div>
       </form>
+
+      {/* Google Sign-in Divider */}
+      <div className="relative my-6">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-border-subtle" />
+        </div>
+        <div className="relative flex justify-center text-xs">
+          <span className="bg-surface px-3 text-foreground/50 uppercase tracking-wider font-semibold text-[10px]">
+            Atau Lanjutkan Dengan
+          </span>
+        </div>
+      </div>
+
+      {/* Google Sign-in Button */}
+      <GoogleAuthButton redirectTo={redirectTo} />
 
       {/* Registration Notice */}
       <div className="mt-6 pt-5 border-t border-border-subtle text-center text-xs text-foreground/75 font-sans">

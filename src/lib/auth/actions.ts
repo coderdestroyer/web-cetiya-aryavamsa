@@ -223,6 +223,30 @@ export async function resetPasswordAction(
   }
 }
 
+export async function signInWithGoogleAction(redirectToPath: string = '/dashboard') {
+  const headerList = await headers()
+  const origin = headerList.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const callbackUrl = `${origin}/auth/callback?next=${encodeURIComponent(redirectToPath)}`
+
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: callbackUrl,
+      queryParams: {
+        access_type: 'offline',
+        prompt: 'consent',
+      },
+    },
+  })
+
+  if (error || !data.url) {
+    throw new Error(error?.message || 'Gagal memulai otentikasi Google.')
+  }
+
+  redirect(data.url)
+}
+
 export async function getCurrentUserWithProfile() {
   const supabase = await createClient()
   const {
