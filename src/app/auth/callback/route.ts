@@ -20,7 +20,7 @@ export async function GET(request: Request) {
       if (user) {
         const { data: existingProfile } = await supabase
           .from('profiles')
-          .select('id')
+          .select('id, is_active')
           .eq('id', user.id)
           .maybeSingle()
 
@@ -39,7 +39,13 @@ export async function GET(request: Request) {
             role: 'USER', // Always defaults to USER as per PRD
             avatar_url: avatarUrl,
             phone_number: null,
+            is_active: true,
           })
+        } else if (existingProfile.is_active === false) {
+          // SECURITY RULE: Account is deactivated by Admin
+          // Immediately terminate the newly established session and reject access
+          await supabase.auth.signOut()
+          return NextResponse.redirect(`${origin}/login?error=account_deactivated`)
         }
       }
 

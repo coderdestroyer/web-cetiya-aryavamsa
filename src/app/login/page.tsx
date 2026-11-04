@@ -12,9 +12,18 @@ import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton'
 function LoginForm() {
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirectTo') || searchParams.get('redirect') || '/dashboard'
+  const errorParam = searchParams.get('error')
 
   const [state, formAction, isPending] = useActionState(loginAction, null)
   const [showPassword, setShowPassword] = useState(false)
+
+  // Determine error banner message from state or URL query parameters
+  let urlErrorMessage: string | null = null
+  if (errorParam === 'account_deactivated') {
+    urlErrorMessage = 'Akun Anda telah dinonaktifkan oleh Administrator. Silakan hubungi sekretariat Cetiya Aryavamsa untuk informasi lebih lanjut.'
+  } else if (errorParam === 'auth_callback_failed') {
+    urlErrorMessage = 'Otentikasi pihak ketiga gagal. Silakan coba masuk kembali.'
+  }
 
   return (
     <div className="bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 shadow-xl shadow-aryavamsa-gold/5 relative overflow-hidden transition-all duration-300 hover:border-aryavamsa-gold/40 font-sans">
@@ -52,12 +61,12 @@ function LoginForm() {
       </div>
 
       {/* Error Alert */}
-      {state && !state.success && (
+      {(state && !state.success) || urlErrorMessage ? (
         <div className="mb-5 p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-xs text-rose-800 animate-in fade-in">
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-          <span className="leading-relaxed">{state.message}</span>
+          <span className="leading-relaxed">{state?.message || urlErrorMessage}</span>
         </div>
-      )}
+      ) : null}
 
       {/* Login Form Inputs */}
       <form action={formAction} className="space-y-4 font-sans">

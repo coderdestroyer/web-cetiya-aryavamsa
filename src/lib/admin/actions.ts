@@ -259,7 +259,6 @@ export async function updateUserProfileAndRoleAction(
 
 export async function toggleUserStatusAction(targetUserId: string, newStatus: boolean) {
   const { user } = await requireAdmin()
-  const supabase = await createClient()
 
   // Prevent admin from deactivating themselves
   if (targetUserId === user.id && !newStatus) {
@@ -269,7 +268,22 @@ export async function toggleUserStatusAction(targetUserId: string, newStatus: bo
     }
   }
 
-  const { data: targetProfile, error: targetError } = await supabase
+  // Use Service Role key to bypass RLS for admin cross-user update
+  const { supabaseUrl } = getSanitizedSupabaseEnv()
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+
+  if (!serviceRoleKey) {
+    return {
+      success: false,
+      message: 'Konfigurasi server tidak lengkap (SUPABASE_SERVICE_ROLE_KEY tidak ditemukan).',
+    }
+  }
+
+  const adminClient = createRawSupabaseClient(supabaseUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+
+  const { data: targetProfile, error: targetError } = await adminClient
     .from('profiles')
     .select('full_name, role')
     .eq('id', targetUserId)
@@ -282,16 +296,21 @@ export async function toggleUserStatusAction(targetUserId: string, newStatus: bo
     }
   }
 
-  // Try updating is_active in profiles (in case column is present)
-  // If column doesn't exist yet, we still record into audit log and return gracefully
-  try {
-    // @ts-expect-error is_active might be in database if migration is applied
-    await supabase.from('profiles').update({ is_active: newStatus, updated_at: new Date().toISOString() }).eq('id', targetUserId)
-  } catch {
-    // Graceful fallback if is_active column is pending migration
+  // Update is_active status via service role (bypasses RLS)
+  const { error: updateError } = await adminClient
+    .from('profiles')
+    .update({ is_active: newStatus, updated_at: new Date().toISOString() })
+    .eq('id', targetUserId)
+
+  if (updateError) {
+    return {
+      success: false,
+      message: 'Gagal memperbarui status akun: ' + updateError.message,
+    }
   }
 
-  // Record audit log
+  // Record audit log (use supabase client scoped to the acting admin's session)
+  const supabase = await createClient()
   await supabase.from('audit_logs').insert({
     actor_id: user.id,
     action: newStatus ? 'ACTIVATE_USER' : 'DEACTIVATE_USER',

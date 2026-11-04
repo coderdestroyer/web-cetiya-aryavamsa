@@ -54,6 +54,27 @@ export async function loginAction(
     }
   }
 
+  // Check if account is deactivated by Admin
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('is_active')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (profile && profile.is_active === false) {
+      await supabase.auth.signOut()
+      return {
+        success: false,
+        message: 'Akun Anda telah dinonaktifkan oleh Administrator. Silakan hubungi sekretariat Cetiya Aryavamsa.',
+      }
+    }
+  }
+
   // Login successful
   redirect(redirectTo)
 }
@@ -263,6 +284,12 @@ export async function getCurrentUserWithProfile() {
     .eq('id', user.id)
     .single()
 
+  // Guard: If account is deactivated, immediately terminate session
+  if (profile && profile.is_active === false) {
+    await supabase.auth.signOut()
+    return null
+  }
+
   return {
     user,
     profile: profile || {
@@ -271,6 +298,7 @@ export async function getCurrentUserWithProfile() {
       role: 'USER' as UserRole,
       phone_number: null,
       avatar_url: null,
+      is_active: true,
     },
   }
 }

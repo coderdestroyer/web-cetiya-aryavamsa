@@ -21,6 +21,7 @@ export interface Database {
           phone_number: string | null
           role: UserRole
           avatar_url: string | null
+          is_active?: boolean
           created_at: string
           updated_at: string
         }
@@ -30,6 +31,7 @@ export interface Database {
           phone_number?: string | null
           role?: UserRole
           avatar_url?: string | null
+          is_active?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -39,6 +41,7 @@ export interface Database {
           phone_number?: string | null
           role?: UserRole
           avatar_url?: string | null
+          is_active?: boolean
           created_at?: string
           updated_at?: string
         }
