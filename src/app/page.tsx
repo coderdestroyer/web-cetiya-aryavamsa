@@ -6,6 +6,7 @@ import { DonationSection } from '@/components/landing/DonationSection'
 import { NewsSection } from '@/components/landing/NewsSection'
 import { GallerySection } from '@/components/landing/GallerySection'
 import { Footer } from '@/components/layout/Footer'
+import { FloatingWhatsApp } from '@/components/layout/FloatingWhatsApp'
 import {
   getPublicEvents,
   getPublicPosts,
@@ -50,6 +51,9 @@ export default async function Home() {
         {/* 6. Highlight: Galeri & Dokumentasi Visual (PRD 7.1 & 11) */}
         <GallerySection galleries={galleries} />
       </main>
+
+      {/* Floating WhatsApp Action Button */}
+      <FloatingWhatsApp />
 
       {/* Footer */}
       <Footer />

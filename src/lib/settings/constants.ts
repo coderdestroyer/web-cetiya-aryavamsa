@@ -33,7 +33,7 @@ export const DEFAULT_WEBSITE_SETTINGS: Record<string, WebsiteSettingItem> = {
   },
   whatsapp_number: {
     key: 'whatsapp_number',
-    value: '081234567890',
+    value: '082119996098',
     category: 'contact',
     description: 'Nomor WhatsApp resmi Cetiya untuk chat dan konfirmasi',
   },
