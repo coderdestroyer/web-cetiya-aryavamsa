@@ -12,12 +12,17 @@ export default async function ProfilePage() {
 
   const { user, profile } = authData
 
+  // Determine if the user signed up / logged in via Google OAuth
+  const provider = user.app_metadata?.provider || user.app_metadata?.providers?.[0] || 'email'
+  const isGoogleUser = provider === 'google'
+
   return (
     <ProfileManager
       user={{
         id: user.id,
         email: user.email,
         created_at: user.created_at,
+        isGoogleUser,
       }}
       profile={profile}
     />

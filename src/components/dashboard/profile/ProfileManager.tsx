@@ -35,6 +35,7 @@ interface ProfileManagerProps {
     id: string
     email?: string
     created_at?: string
+    isGoogleUser?: boolean
   }
   profile: {
     id: string
@@ -47,6 +48,8 @@ interface ProfileManagerProps {
 }
 
 export function ProfileManager({ user, profile }: ProfileManagerProps) {
+  const isGoogle = Boolean(user.isGoogleUser)
+
   // Form 1: Edit Profile (Nama & Telepon)
   const [fullName, setFullName] = useState(profile.full_name)
   const [phoneNumber, setPhoneNumber] = useState(profile.phone_number || '')
@@ -71,7 +74,7 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
   const [isPendingPassword, startTransitionPassword] = useTransition()
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'info' | 'email' | 'password'>('info')
+  const [activeTab, setActiveTab] = useState<'info' | 'email' | 'password' | 'security'>('info')
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '-'
@@ -256,31 +259,48 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
           <span>Data Pribadi & Kontak</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('email')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'email'
-              ? 'border-aryavamsa-gold text-cetiya-blue-dark bg-aryavamsa-gold-pale/30'
-              : 'border-transparent text-foreground/70 hover:text-foreground hover:bg-surface-muted/50'
-          }`}
-        >
-          <Mail className="w-4 h-4 text-aryavamsa-gold-dark" />
-          <span>Pengaturan Email</span>
-        </button>
+        {isGoogle ? (
+          <button
+            type="button"
+            onClick={() => setActiveTab('security')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'security'
+                ? 'border-aryavamsa-gold text-cetiya-blue-dark bg-aryavamsa-gold-pale/30'
+                : 'border-transparent text-foreground/70 hover:text-foreground hover:bg-surface-muted/50'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4 text-aryavamsa-gold-dark" />
+            <span>Keamanan Akun Google</span>
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setActiveTab('email')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'email'
+                  ? 'border-aryavamsa-gold text-cetiya-blue-dark bg-aryavamsa-gold-pale/30'
+                  : 'border-transparent text-foreground/70 hover:text-foreground hover:bg-surface-muted/50'
+              }`}
+            >
+              <Mail className="w-4 h-4 text-aryavamsa-gold-dark" />
+              <span>Pengaturan Email</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('password')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'password'
-              ? 'border-aryavamsa-gold text-cetiya-blue-dark bg-aryavamsa-gold-pale/30'
-              : 'border-transparent text-foreground/70 hover:text-foreground hover:bg-surface-muted/50'
-          }`}
-        >
-          <KeyRound className="w-4 h-4 text-aryavamsa-gold-dark" />
-          <span>Ganti Kata Sandi</span>
-        </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('password')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'password'
+                  ? 'border-aryavamsa-gold text-cetiya-blue-dark bg-aryavamsa-gold-pale/30'
+                  : 'border-transparent text-foreground/70 hover:text-foreground hover:bg-surface-muted/50'
+              }`}
+            >
+              <KeyRound className="w-4 h-4 text-aryavamsa-gold-dark" />
+              <span>Ganti Kata Sandi</span>
+            </button>
+          </>
+        )}
       </div>
 
       {/* -------------------------------------------------------------------- */}
@@ -368,16 +388,35 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
                 <span className="text-[10px] uppercase font-semibold text-foreground/60 tracking-wider block">
                   Alamat Email Akun:
                 </span>
-                <strong className="text-foreground text-xs sm:text-sm block mt-0.5 truncate">
-                  {user.email}
-                </strong>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('email')}
-                  className="text-[11px] text-cetiya-blue hover:underline font-semibold"
-                >
-                  Ganti email akun di tab Pengaturan Email &rarr;
-                </button>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <strong className="text-foreground text-xs sm:text-sm truncate">
+                    {user.email}
+                  </strong>
+                  {isGoogle && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <svg className="w-2.5 h-2.5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                      </svg>
+                      Google Terhubung
+                    </span>
+                  )}
+                </div>
+                {isGoogle ? (
+                  <span className="text-[10px] text-foreground/50 block mt-0.5">
+                    Alamat email disinkronisasi dari Google &amp; dikelola langsung oleh akun Google Anda.
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('email')}
+                    className="text-[11px] text-cetiya-blue hover:underline font-semibold block mt-0.5 cursor-pointer"
+                  >
+                    Ganti email akun di tab Pengaturan Email &rarr;
+                  </button>
+                )}
               </div>
             </div>
 
@@ -405,9 +444,80 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
       )}
 
       {/* -------------------------------------------------------------------- */}
+      {/* TAB 4: KEAMANAN AKUN GOOGLE (KHUSUS OAUTH) */}
+      {/* -------------------------------------------------------------------- */}
+      {isGoogle && activeTab === 'security' && (
+        <div className="p-6 sm:p-8 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-surface border border-border-subtle shadow-2xs flex items-center justify-center shrink-0">
+              <svg className="w-6 h-6" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+              </svg>
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-serif text-lg font-bold text-cetiya-blue-dark">
+                Akun Terautentikasi Melalui Google
+              </h3>
+              <p className="text-xs text-foreground/75 leading-relaxed">
+                Anda masuk menggunakan integrasi Google Single Sign-On (OAuth 2.0). Keamanan sandi dan verifikasi identitas akun Anda dilindungi langsung oleh sistem keamanan Google.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div className="p-4 rounded-2xl bg-surface-muted/40 border border-border-subtle space-y-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <Lock className="w-4 h-4 text-aryavamsa-gold-dark" />
+                <span>Manajemen Kata Sandi</span>
+              </div>
+              <p className="text-xs text-foreground/70 leading-relaxed">
+                Akun Anda tidak memerlukan kata sandi khusus di portal Cetiya Aryavamsa. Untuk memperbarui kata sandi atau mengaktifkan Verifikasi 2 Langkah (2FA), silakan kelola langsung melalui panel Keamanan Akun Google Anda.
+              </p>
+              <a
+                href="https://myaccount.google.com/security"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs text-cetiya-blue hover:underline font-semibold pt-1"
+              >
+                <span>Kelola Keamanan Google</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-surface-muted/40 border border-border-subtle space-y-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <Mail className="w-4 h-4 text-aryavamsa-gold-dark" />
+                <span>Alamat Email Terdaftar</span>
+              </div>
+              <p className="text-xs text-foreground/70 leading-relaxed">
+                Email Anda terdaftar sebagai <strong className="text-foreground">{user.email}</strong>. Email ini terkunci untuk menjaga keabsahan identitas Google OAuth Anda pada data riwayat kebajikan dan donasi cetiya.
+              </p>
+              <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-medium pt-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Tersinkronisasi secara otomatis</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <div className="text-xs text-amber-900 leading-relaxed space-y-1">
+              <p className="font-semibold">Informasi Privasi &amp; Perlindungan Data Umat</p>
+              <p className="text-amber-800/90">
+                Data profil Anda (nama lengkap dan foto profil) disinkronkan demi kemudahan pencatatan donasi. Anda tetap dapat mengubah nama panggilan atau nomor telepon WhatsApp di tab <strong>Data Pribadi &amp; Kontak</strong> kapan saja.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* -------------------------------------------------------------------- */}
       {/* TAB 2: GANTI EMAIL */}
       {/* -------------------------------------------------------------------- */}
-      {activeTab === 'email' && (
+      {!isGoogle && activeTab === 'email' && (
         <form onSubmit={handleChangeEmail} className="space-y-6">
           <div className="p-6 sm:p-8 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-6">
             <div className="space-y-1">
@@ -528,7 +638,7 @@ export function ProfileManager({ user, profile }: ProfileManagerProps) {
       {/* -------------------------------------------------------------------- */}
       {/* TAB 3: GANTI PASSWORD */}
       {/* -------------------------------------------------------------------- */}
-      {activeTab === 'password' && (
+      {!isGoogle && activeTab === 'password' && (
         <form onSubmit={handleChangePassword} className="space-y-6">
           <div className="p-6 sm:p-8 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-6">
             <div className="space-y-1">
