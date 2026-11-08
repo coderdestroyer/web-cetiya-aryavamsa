@@ -26,6 +26,18 @@ export async function Footer() {
     ? `https://wa.me/${cleanWa.startsWith('0') ? '62' + cleanWa.slice(1) : cleanWa}`
     : null
 
+  // Helper to format or extract a safe Google Maps embed URL
+  let embedUrl = ''
+  if (mapsUrl) {
+    if (mapsUrl.includes('/maps/embed')) {
+      embedUrl = mapsUrl
+    } else {
+      embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(address || templeName)}&t=&z=16&ie=UTF8&iwloc=&output=embed`
+    }
+  } else if (address) {
+    embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(address)}&t=&z=16&ie=UTF8&iwloc=&output=embed`
+  }
+
   return (
     <footer id="tentang" className="border-t border-border-subtle bg-surface-muted text-foreground transition-colors font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -232,6 +244,35 @@ export async function Footer() {
                 </li>
               )}
             </ul>
+
+            {/* Google Maps Embed Card */}
+            {embedUrl && (
+              <div className="pt-2 space-y-2">
+                <div className="relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-border-subtle bg-surface shadow-2xs group">
+                  <iframe
+                    src={embedUrl}
+                    title={`Peta Lokasi ${templeName}`}
+                    className="w-full h-full border-0 filter grayscale contrast-125 opacity-90 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    aria-label={`Peta Lokasi ${templeName}`}
+                  />
+                </div>
+
+                {mapsUrl && (
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-cetiya-blue hover:text-cetiya-blue-dark transition-colors group"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-aryavamsa-gold-dark" />
+                    <span>Buka Petunjuk Arah di Google Maps</span>
+                    <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
         </div>
