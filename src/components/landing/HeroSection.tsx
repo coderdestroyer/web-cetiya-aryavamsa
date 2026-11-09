@@ -59,7 +59,7 @@ export function HeroSection() {
                 <div className="w-7 h-7 rounded-full bg-aryavamsa-gold-pale flex items-center justify-center border border-aryavamsa-gold/30">
                   <Clock className="w-3.5 h-3.5 text-aryavamsa-gold-dark shrink-0" />
                 </div>
-                <span>Puja Bakti: <strong>Setiap Minggu 09.00 WIB</strong></span>
+                <span>Puja Bakti: <strong>Setiap Minggu 10.00 WIB</strong></span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-full bg-aryavamsa-gold-pale flex items-center justify-center border border-aryavamsa-gold/30">
