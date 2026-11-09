@@ -384,7 +384,8 @@ export async function getPublicEventBySlug(slug: string): Promise<PublicEventIte
   try {
     const supabase = createPublicClient()
 
-    const { data: r, error } = await supabase
+    let r: any = null
+    const { data, error } = await supabase
       .from('events')
       .select(`
         id,
@@ -405,6 +406,33 @@ export async function getPublicEventBySlug(slug: string): Promise<PublicEventIte
       .eq('slug', slug)
       .eq('status', 'PUBLISHED')
       .maybeSingle()
+
+    if (error) {
+      // Defensive fallback if campaign_id column / relation is not yet in Supabase schema cache
+      console.warn('Relational campaign query failed, falling back to base event query:', error.message)
+      const { data: baseData } = await supabase
+        .from('events')
+        .select(`
+          id,
+          title,
+          slug,
+          short_description,
+          description,
+          cover_image_url,
+          start_date,
+          end_date,
+          time_text,
+          location,
+          status,
+          author:profiles(full_name)
+        `)
+        .eq('slug', slug)
+        .eq('status', 'PUBLISHED')
+        .maybeSingle()
+      r = baseData
+    } else {
+      r = data
+    }
 
     if (r) {
       const rawCamp: any = (r as any).campaign

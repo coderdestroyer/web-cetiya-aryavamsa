@@ -78,20 +78,20 @@ export function HeroSection() {
 
           {/* Right Column: Hero Image with Clean Luminous Light Frame */}
           <div className="lg:col-span-5">
-            <div className="relative group p-2.5 rounded-3xl bg-surface border-2 border-aryavamsa-gold/30 shadow-lg transition-all duration-300 hover:border-aryavamsa-gold/60 hover:shadow-xl">
+            <div className="relative group p-2.5 rounded-3xl bg-surface border-2 border-aryavamsa-gold/30 shadow-lg transition-all duration-300 hover:border-aryavamsa-gold/60 hover:shadow-xl max-w-md mx-auto lg:max-w-none">
               {/* Image Container with crisp presentation */}
-              <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full rounded-2xl overflow-hidden bg-surface-muted">
+              <div className="relative aspect-[4/5] sm:aspect-[4/5] w-full rounded-2xl overflow-hidden bg-surface-muted shadow-inner">
                 <Image
-                  src="/images/cetiya_hero.jpg"
-                  alt="Dhammasala Utama Cetiya Aryavamsa"
+                  src="/images/cetiya_hero2.jpeg"
+                  alt="Altar Sakyamuni Buddha Cetiya Aryavamsa"
                   fill
-                  className="object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
+                  className="object-cover object-center group-hover:scale-103 transition-transform duration-700 ease-out"
                   priority
                   sizes="(max-width: 768px) 100vw, 45vw"
                 />
                 
                 {/* Subtle soft gradient only at the very bottom edge for text readability */}
-                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-buddha-bronze/70 via-buddha-bronze/30 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-buddha-bronze/85 via-buddha-bronze/40 to-transparent" />
                 
                 {/* Floating Top Badge */}
                 <div className="absolute top-3.5 left-3.5">
@@ -115,7 +115,7 @@ export function HeroSection() {
               {/* Light Sub-Card Footer */}
               <div className="pt-3 px-2 pb-1 flex items-center justify-between text-xs font-sans text-foreground/75">
                 <span className="font-medium text-buddha-bronze">Suasana Teduh & Sakral</span>
-                <span className="text-aryavamsa-gold-dark font-semibold">Kapitalisasi 120 Umat</span>
+                <span className="text-aryavamsa-gold-dark font-semibold">Kapasitas 120 Umat</span>
               </div>
             </div>
           </div>
