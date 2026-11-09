@@ -77,13 +77,13 @@ export default async function KegiatanPage() {
                   key={event.id}
                   className="group flex flex-col rounded-2xl overflow-hidden border border-border-subtle bg-surface shadow-xs hover:shadow-xl hover:border-aryavamsa-gold/60 transition-all duration-300"
                 >
-                  {/* Event Image Frame */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted border-b border-border-subtle">
+                  {/* Event Poster Frame (Aspect Ratio 4:5 Full View) */}
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-muted border-b border-border-subtle">
                     <Image
                       src={event.cover_image_url || '/images/kegiatan_puja_bakti.jpg'}
                       alt={event.title}
                       fill
-                      className="object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
+                      className="object-cover group-hover:scale-103 transition-transform duration-500 ease-out"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                     

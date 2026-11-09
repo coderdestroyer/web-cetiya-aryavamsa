@@ -22,6 +22,7 @@ type EventRow = Database['public']['Tables']['events']['Row']
 interface EventModalProps {
   isOpen: boolean
   event: EventRow | null
+  activeCampaigns?: Array<{ id: string; title: string }>
   onClose: () => void
   onSuccess: (saved: EventRow) => void
   onError?: (msg: string) => void
@@ -30,6 +31,7 @@ interface EventModalProps {
 export function EventModal({
   isOpen,
   event,
+  activeCampaigns = [],
   onClose,
   onSuccess,
   onError,
@@ -42,6 +44,7 @@ export function EventModal({
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [status, setStatus] = useState<ContentStatus>('DRAFT')
+  const [campaignId, setCampaignId] = useState('')
 
   // File upload & preview state
   const [imageFile, setImageFile] = useState<File | null>(null)
@@ -71,6 +74,7 @@ export function EventModal({
         setEndDate('')
       }
       setStatus(event.status)
+      setCampaignId(event.campaign_id || '')
       setPreviewUrl(event.cover_image_url || null)
     } else {
       setTitle('')
@@ -83,6 +87,7 @@ export function EventModal({
       setStartDate(today.toISOString().slice(0, 16))
       setEndDate('')
       setStatus('DRAFT')
+      setCampaignId('')
       setPreviewUrl(null)
     }
     setImageFile(null)
@@ -124,6 +129,11 @@ export function EventModal({
         formData.append('start_date', startDate)
         if (endDate) formData.append('end_date', endDate)
         formData.append('status', status)
+        if (campaignId) {
+          formData.append('campaign_id', campaignId)
+        } else {
+          formData.append('campaign_id', '')
+        }
         if (imageFile) {
           formData.append('cover_image', imageFile)
         } else if (previewUrl && !previewUrl.startsWith('blob:')) {
@@ -255,6 +265,28 @@ export function EventModal({
               <option value="ARCHIVED">ARCHIVED (Diarsipkan)</option>
             </select>
           </div>
+        </div>
+
+        {/* Linked Donation Campaign (Option A) */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-buddha-bronze">
+            Tautkan ke Program Donasi Paramita <span className="text-zinc-400 font-normal">(Opsional)</span>
+          </label>
+          <select
+            value={campaignId}
+            onChange={(e) => setCampaignId(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-border-subtle bg-surface text-xs text-foreground font-medium focus:outline-none focus:ring-2 focus:ring-aryavamsa-gold/25 focus:border-aryavamsa-gold cursor-pointer"
+          >
+            <option value="">-- Tidak Ada (Hanya Agenda Kegiatan Saja) --</option>
+            {activeCampaigns.map((camp) => (
+              <option key={camp.id} value={camp.id}>
+                {camp.title}
+              </option>
+            ))}
+          </select>
+          <p className="text-[11px] text-foreground/60 leading-relaxed">
+            Jika dipilih, tombol &quot;Salurkan Dana Paramita&quot; akan otomatis ditampilkan di halaman detail kegiatan dan mengarahkan umat langsung ke program donasi ini.
+          </p>
         </div>
 
         {/* Cover Image Upload */}

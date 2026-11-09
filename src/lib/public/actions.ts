@@ -32,6 +32,15 @@ export interface PublicEventItem {
   location: string
   status: ContentStatus
   author_name?: string | null
+  campaign_id?: string | null
+  campaign?: {
+    id: string
+    title: string
+    slug: string
+    target_amount: number | null
+    current_amount: number
+    is_active: boolean
+  } | null
 }
 
 export interface PublicPostItem {
@@ -389,13 +398,28 @@ export async function getPublicEventBySlug(slug: string): Promise<PublicEventIte
         time_text,
         location,
         status,
-        author:profiles(full_name)
+        campaign_id,
+        author:profiles(full_name),
+        campaign:donation_campaigns(id, title, slug, target_amount, current_amount, is_active)
       `)
       .eq('slug', slug)
       .eq('status', 'PUBLISHED')
       .maybeSingle()
 
     if (r) {
+      const rawCamp: any = (r as any).campaign
+      const activeCampaign =
+        rawCamp && rawCamp.is_active
+          ? {
+              id: rawCamp.id,
+              title: rawCamp.title,
+              slug: rawCamp.slug,
+              target_amount: rawCamp.target_amount ? Number(rawCamp.target_amount) : null,
+              current_amount: Number(rawCamp.current_amount) || 0,
+              is_active: Boolean(rawCamp.is_active),
+            }
+          : null
+
       return {
         id: r.id,
         title: r.title,
@@ -409,6 +433,8 @@ export async function getPublicEventBySlug(slug: string): Promise<PublicEventIte
         time_text: r.time_text || '09:00 WIB',
         location: r.location || 'Dhammasala Cetiya Aryavamsa',
         status: r.status,
+        campaign_id: r.campaign_id || null,
+        campaign: activeCampaign,
         author_name: (r as any).author?.full_name || 'Pengurus Cetiya',
       }
     }

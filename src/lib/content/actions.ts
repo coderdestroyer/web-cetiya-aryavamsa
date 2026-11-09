@@ -94,6 +94,22 @@ export async function getContentEventsList(): Promise<EventRow[]> {
   return data || []
 }
 
+export async function getActiveCampaignsList(): Promise<Array<{ id: string; title: string }>> {
+  const supabase = await createClient()
+
+  const { data, error } = await supabase
+    .from('donation_campaigns')
+    .select('id, title')
+    .eq('is_active', true)
+    .order('title', { ascending: true })
+
+  if (error || !data) {
+    return []
+  }
+
+  return data
+}
+
 export async function saveEventAction(formData: FormData) {
   const { user } = await requireContentManager()
   const supabase = await createClient()
@@ -107,6 +123,7 @@ export async function saveEventAction(formData: FormData) {
   const startDateStr = formData.get('start_date') as string
   const endDateStr = (formData.get('end_date') as string) || null
   const status = (formData.get('status') as ContentStatus) || 'DRAFT'
+  const campaignId = (formData.get('campaign_id') as string)?.trim() || null
   const imageFile = formData.get('cover_image') as File | null
   const existingImageUrl = (formData.get('existing_cover_url') as string) || null
 
@@ -169,6 +186,7 @@ export async function saveEventAction(formData: FormData) {
         start_date: new Date(startDateStr).toISOString(),
         end_date: endDateStr ? new Date(endDateStr).toISOString() : null,
         status,
+        campaign_id: campaignId || null,
         cover_image_url: coverImageUrl,
         updated_at: new Date().toISOString(),
       })
@@ -225,6 +243,7 @@ export async function saveEventAction(formData: FormData) {
         start_date: new Date(startDateStr).toISOString(),
         end_date: endDateStr ? new Date(endDateStr).toISOString() : null,
         status,
+        campaign_id: campaignId || null,
         cover_image_url: coverImageUrl,
         author_id: user.id,
       })

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getCurrentUserWithProfile } from '@/lib/auth/actions'
-import { getContentEventsList } from '@/lib/content/actions'
+import { getContentEventsList, getActiveCampaignsList } from '@/lib/content/actions'
 import { EventsManager } from '@/components/dashboard/content/EventsManager'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +15,10 @@ export default async function ContentKegiatanPage() {
     redirect('/dashboard')
   }
 
-  const events = await getContentEventsList()
+  const [events, activeCampaigns] = await Promise.all([
+    getContentEventsList(),
+    getActiveCampaignsList(),
+  ])
 
-  return <EventsManager initialEvents={events} />
+  return <EventsManager initialEvents={events} activeCampaigns={activeCampaigns} />
 }

@@ -61,6 +61,7 @@ export interface Database {
           location: string
           status: ContentStatus
           author_id: string | null
+          campaign_id?: string | null
           created_at: string
           updated_at: string
         }
@@ -77,6 +78,7 @@ export interface Database {
           location?: string
           status?: ContentStatus
           author_id?: string | null
+          campaign_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -93,6 +95,7 @@ export interface Database {
           location?: string
           status?: ContentStatus
           author_id?: string | null
+          campaign_id?: string | null
           created_at?: string
           updated_at?: string
         }

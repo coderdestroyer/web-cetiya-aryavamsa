@@ -33,11 +33,12 @@ type EventRow = Database['public']['Tables']['events']['Row']
 
 interface EventsManagerProps {
   initialEvents: EventRow[]
+  activeCampaigns?: Array<{ id: string; title: string }>
 }
 
 const ITEMS_PER_PAGE = 20
 
-export function EventsManager({ initialEvents }: EventsManagerProps) {
+export function EventsManager({ initialEvents, activeCampaigns = [] }: EventsManagerProps) {
   const [events, setEvents] = useState<EventRow[]>(initialEvents)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'ALL' | ContentStatus>('ALL')
@@ -656,6 +657,7 @@ export function EventsManager({ initialEvents }: EventsManagerProps) {
       <EventModal
         isOpen={isModalOpen}
         event={editingEvent}
+        activeCampaigns={activeCampaigns}
         onClose={() => {
           setIsModalOpen(false)
           setEditingEvent(null)

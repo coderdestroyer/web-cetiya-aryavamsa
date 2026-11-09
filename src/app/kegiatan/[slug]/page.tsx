@@ -14,6 +14,7 @@ import {
   UserCheck,
   ChevronRight,
   Info,
+  HeartHandshake,
 } from 'lucide-react'
 
 export const revalidate = 60
@@ -88,15 +89,15 @@ export default async function KegiatanDetailPage({ params }: KegiatanDetailPageP
                 <span>Kembali ke Semua Kegiatan</span>
               </Link>
 
-              {/* Cover Image */}
-              <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden border border-border-subtle bg-surface-muted shadow-md">
+              {/* Poster Cover Image (Aspect Ratio 4:5 Poster View) */}
+              <div className="relative aspect-[4/5] max-w-xl mx-auto w-full rounded-3xl overflow-hidden border border-border-subtle bg-surface-muted shadow-md">
                 <Image
                   src={event.cover_image_url || '/images/kegiatan_puja_bakti.jpg'}
                   alt={event.title}
                   fill
                   className="object-cover"
                   priority
-                  sizes="(max-width: 1024px) 100vw, 800px"
+                  sizes="(max-width: 1024px) 100vw, 600px"
                 />
                 <div className="absolute top-4 left-4 flex items-center gap-2">
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-surface/90 backdrop-blur-md text-buddha-bronze border border-aryavamsa-gold/40 shadow-xs">
@@ -135,7 +136,7 @@ export default async function KegiatanDetailPage({ params }: KegiatanDetailPageP
                   <span>Tata Tertib & Panduan Mengikuti Kebaktian</span>
                 </div>
                 <p className="text-xs text-foreground/80 leading-relaxed">
-                  Umat dan simpatisan diharapkan hadir 15 menit sebelum kegiatan dimulai, berpakaian sopan dan rapi (disarankan nuansa putih), menonaktifkan nada dering gawai saat puja bakti berlangsung, serta menjaga ketenangan suasana dhammasala.
+                  Umat dan simpatisan diharapkan hadir 15 menit sebelum kegiatan dimulai, berpakaian sopan dan rapi, menonaktifkan nada dering gawai saat puja bakti berlangsung, serta menjaga ketenangan suasana dhammasala.
                 </p>
               </div>
             </div>
@@ -191,14 +192,21 @@ export default async function KegiatanDetailPage({ params }: KegiatanDetailPageP
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-border-subtle space-y-2.5">
-                  <Link
-                    href="/donasi"
-                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-xs font-semibold shadow-xs transition-all"
-                  >
-                    <span>Salurkan Dana Paramita Acara</span>
-                  </Link>
-                </div>
+                {/* Conditional Donation Action Button (Only if linked campaign exists and is active) */}
+                {event.campaign && (
+                  <div className="pt-4 border-t border-border-subtle space-y-2">
+                    <span className="block text-[11px] text-foreground/60 font-semibold uppercase tracking-wider">
+                      Dukungan Dana Paramita
+                    </span>
+                    <Link
+                      href={`/donasi/${event.campaign.slug}`}
+                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark active:bg-aryavamsa-gold-dark text-white text-xs font-semibold shadow-xs hover:shadow-md transition-all group"
+                    >
+                      <HeartHandshake className="w-4 h-4 text-white shrink-0 group-hover:scale-110 transition-transform" />
+                      <span className="truncate">Salurkan Dana: {event.campaign.title}</span>
+                    </Link>
+                  </div>
+                )}
               </div>
 
               {/* Related Events */}
