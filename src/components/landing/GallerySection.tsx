@@ -173,7 +173,8 @@ function GalleryCardWithSlider({
 }
 
 export function GallerySection({ galleries = [] }: GallerySectionProps) {
-  const items = galleries.length > 0 ? galleries : []
+  // Limit to maximum 6 albums for optimal landing page performance and carousel balance
+  const items = galleries.slice(0, 6)
 
   // Lightbox Modal state
   const [modalState, setModalState] = useState<{

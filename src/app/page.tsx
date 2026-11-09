@@ -21,7 +21,7 @@ export default async function Home() {
   const [events, posts, galleries, campaigns, paymentMethods] = await Promise.all([
     getPublicEvents(3),
     getPublicPosts(3),
-    getPublicGalleries(8), // Fetch up to 8 albums for horizontal sliding carousel
+    getPublicGalleries(6), // Fetch up to 6 albums for horizontal sliding carousel
     getPublicCampaigns(3),
     getPublicPaymentMethods(),
   ])
