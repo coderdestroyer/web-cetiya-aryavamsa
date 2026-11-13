@@ -242,7 +242,7 @@ export default async function DonasiDetailPage({ params }: DonasiDetailPageProps
 
             {/* Right 5 Columns: Interactive Donation Confirmation Form / Auth Guard */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="sticky top-24 space-y-4">
+              <div className="space-y-4">
                 {/* The Interactive Form Component with Auth Guard */}
                 <DonationSubmissionForm
                   campaign={campaign}
