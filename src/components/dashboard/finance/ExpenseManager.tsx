@@ -254,6 +254,7 @@ export function ExpenseManager({
               <table className="w-full text-left text-xs font-sans">
                 <thead className="bg-surface-muted/50 border-b border-border-subtle text-foreground/70 uppercase font-semibold text-[11px] tracking-wider">
                   <tr>
+                    <th className="py-3 px-3 w-12 text-center">No</th>
                     <th className="py-3 px-4">No. Transaksi & Tanggal</th>
                     <th className="py-3 px-4">Kategori Pengeluaran</th>
                     <th className="py-3 px-4">Rincian Keperluan</th>
@@ -263,99 +264,138 @@ export function ExpenseManager({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-subtle">
-                  {paginatedTransactions.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-surface-muted/30 transition-colors">
-                      {/* No. Transaksi & Tanggal */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-mono font-semibold text-xs text-cetiya-blue-dark block">
-                          {tx.transaction_number}
-                        </span>
-                        <span className="text-[11px] text-zinc-500 block mt-0.5">
-                          {formatDateIndo(tx.transaction_date)}
-                        </span>
-                      </td>
+                  {paginatedTransactions.map((tx, index) => {
+                    const rowNumber = (safeCurrentPage - 1) * ITEMS_PER_PAGE + index + 1
+                    return (
+                      <tr key={tx.id} className="hover:bg-surface-muted/30 transition-colors">
+                        {/* No Urut */}
+                        <td className="py-3.5 px-3 text-center text-zinc-400 font-mono text-[11px]">
+                          {rowNumber}
+                        </td>
 
-                      {/* Kategori */}
-                      <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                          {tx.category?.name || 'Operasional Kas'}
-                        </span>
-                      </td>
+                        {/* No. Transaksi & Tanggal */}
+                        <td className="py-3.5 px-4">
+                          <span className="font-mono font-semibold text-xs text-cetiya-blue-dark block">
+                            {tx.transaction_number}
+                          </span>
+                          <span className="text-[11px] text-zinc-500 block mt-0.5">
+                            {formatDateIndo(tx.transaction_date)}
+                          </span>
+                        </td>
 
-                      {/* Rincian */}
-                      <td className="py-3.5 px-4 max-w-xs">
-                        <span className="font-medium text-foreground block truncate">
-                          {tx.description}
-                        </span>
-                      </td>
+                        {/* Kategori */}
+                        <td className="py-3.5 px-4">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                            {tx.category?.name || 'Operasional Kas'}
+                          </span>
+                        </td>
 
-                      {/* Dicatat Oleh */}
-                      <td className="py-3.5 px-4">
-                        <span className="text-zinc-600 block">
-                          {tx.creator?.full_name || 'Bendahara'}
-                        </span>
-                        <span className="text-[10px] text-zinc-400 block">
-                          {tx.creator?.role || 'BENDAHARA'}
-                        </span>
-                      </td>
+                        {/* Rincian */}
+                        <td className="py-3.5 px-4 max-w-xs">
+                          <span className="font-medium text-foreground block truncate">
+                            {tx.description}
+                          </span>
+                        </td>
 
-                      {/* Bukti Nota */}
-                      <td className="py-3.5 px-4 text-center">
-                        {tx.proof_display_url ? (
-                          <a
-                            href={tx.proof_display_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-cetiya-blue hover:underline text-[11px] font-semibold"
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>Kuitansi</span>
-                          </a>
-                        ) : (
-                          <span className="text-zinc-400 text-[11px]">-</span>
-                        )}
-                      </td>
+                        {/* Dicatat Oleh */}
+                        <td className="py-3.5 px-4">
+                          <span className="text-zinc-600 block">
+                            {tx.creator?.full_name || 'Bendahara'}
+                          </span>
+                          <span className="text-[10px] text-zinc-400 block">
+                            {tx.creator?.role || 'BENDAHARA'}
+                          </span>
+                        </td>
 
-                      {/* Nominal */}
-                      <td className="py-3.5 px-4 text-right">
-                        <span className="font-serif font-bold text-sm text-rose-700">
-                          - {formatCurrency(tx.amount)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                        {/* Bukti Nota */}
+                        <td className="py-3.5 px-4 text-center">
+                          {tx.proof_display_url ? (
+                            <a
+                              href={tx.proof_display_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-cetiya-blue hover:underline text-[11px] font-semibold"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Kuitansi</span>
+                            </a>
+                          ) : (
+                            <span className="text-zinc-400 text-[11px]">-</span>
+                          )}
+                        </td>
+
+                        {/* Nominal */}
+                        <td className="py-3.5 px-4 text-right">
+                          <span className="font-serif font-bold text-sm text-rose-700">
+                            - {formatCurrency(tx.amount)}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="p-4 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-                <div>
-                  Halaman <span className="font-semibold text-foreground">{safeCurrentPage}</span> dari{' '}
-                  <span className="font-semibold text-foreground">{totalPages}</span>
+            {/* Responsive Pagination Bar */}
+            <div className="p-3.5 sm:p-4 border-t border-border-subtle bg-surface flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-foreground/75">
+              <div className="text-xs text-foreground/70 text-center sm:text-left">
+                {filteredTransactions.length === 0 ? (
+                  <span>0 transaksi</span>
+                ) : (
+                  <span>
+                    Menampilkan{' '}
+                    <strong className="text-foreground font-semibold">
+                      {(safeCurrentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(safeCurrentPage * ITEMS_PER_PAGE, filteredTransactions.length)}
+                    </strong>{' '}
+                    dari{' '}
+                    <strong className="text-foreground font-semibold">{filteredTransactions.length}</strong>{' '}
+                    transaksi
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeCurrentPage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg border border-border-subtle bg-surface hover:bg-surface-muted text-foreground/80 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shadow-2xs"
+                  title="Halaman Sebelumnya"
+                  aria-label="Halaman Sebelumnya"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center gap-1 max-w-[200px] sm:max-w-none overflow-x-auto py-0.5">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg text-xs font-semibold shrink-0 transition-all cursor-pointer ${
+                        pageNum === safeCurrentPage
+                          ? 'bg-cetiya-blue text-white shadow-xs'
+                          : 'text-foreground/70 hover:bg-surface-muted'
+                      }`}
+                      aria-label={`Halaman ${pageNum}`}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={safeCurrentPage === 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg border border-border-subtle hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={safeCurrentPage === totalPages}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg border border-border-subtle hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={safeCurrentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg border border-border-subtle bg-surface hover:bg-surface-muted text-foreground/80 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shadow-2xs"
+                  title="Halaman Selanjutnya"
+                  aria-label="Halaman Selanjutnya"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
-            )}
+            </div>
           </>
         )}
       </div>

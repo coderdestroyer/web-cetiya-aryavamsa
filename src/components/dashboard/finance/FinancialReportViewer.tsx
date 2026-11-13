@@ -388,6 +388,7 @@ export function FinancialReportViewer({
               <table className="w-full text-left text-xs font-sans">
                 <thead className="bg-surface-muted/50 border-b border-border-subtle text-foreground/70 uppercase font-semibold text-[11px] tracking-wider">
                   <tr>
+                    <th className="py-3 px-3 w-12 text-center">No</th>
                     <th className="py-3 px-4">Tanggal</th>
                     <th className="py-3 px-4">No. Transaksi</th>
                     <th className="py-3 px-4">Kategori</th>
@@ -398,63 +399,100 @@ export function FinancialReportViewer({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-subtle">
-                  {paginatedTransactions.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-surface-muted/30 transition-colors">
-                      <td className="py-3 px-4 text-zinc-600 whitespace-nowrap">
-                        {formatDateIndo(tx.transaction_date)}
-                      </td>
-                      <td className="py-3 px-4 font-mono font-semibold text-xs text-cetiya-blue-dark whitespace-nowrap">
-                        {tx.transaction_number}
-                      </td>
-                      <td className="py-3 px-4 text-foreground/90 whitespace-nowrap">
-                        {tx.category?.name || '-'}
-                      </td>
-                      <td className="py-3 px-4 text-foreground max-w-xs">
-                        {tx.description}
-                      </td>
-                      <td className="py-3 px-4 text-right font-semibold text-emerald-700 whitespace-nowrap">
-                        {tx.type === 'PEMASUKAN' ? formatCurrency(tx.amount) : '-'}
-                      </td>
-                      <td className="py-3 px-4 text-right font-semibold text-rose-700 whitespace-nowrap">
-                        {tx.type === 'PENGELUARAN' ? formatCurrency(tx.amount) : '-'}
-                      </td>
-                      <td className="py-3 px-4 text-right font-bold text-cetiya-blue-dark whitespace-nowrap">
-                        {formatCurrency(tx.runningBalance)}
-                      </td>
-                    </tr>
-                  ))}
+                  {paginatedTransactions.map((tx, index) => {
+                    const rowNumber = (safeCurrentPage - 1) * ITEMS_PER_PAGE + index + 1
+                    return (
+                      <tr key={tx.id} className="hover:bg-surface-muted/30 transition-colors">
+                        <td className="py-3 px-3 text-center text-zinc-400 font-mono text-[11px]">
+                          {rowNumber}
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 whitespace-nowrap">
+                          {formatDateIndo(tx.transaction_date)}
+                        </td>
+                        <td className="py-3 px-4 font-mono font-semibold text-xs text-cetiya-blue-dark whitespace-nowrap">
+                          {tx.transaction_number}
+                        </td>
+                        <td className="py-3 px-4 text-foreground/90 whitespace-nowrap">
+                          {tx.category?.name || '-'}
+                        </td>
+                        <td className="py-3 px-4 text-foreground max-w-xs">
+                          {tx.description}
+                        </td>
+                        <td className="py-3 px-4 text-right font-semibold text-emerald-700 whitespace-nowrap">
+                          {tx.type === 'PEMASUKAN' ? formatCurrency(tx.amount) : '-'}
+                        </td>
+                        <td className="py-3 px-4 text-right font-semibold text-rose-700 whitespace-nowrap">
+                          {tx.type === 'PENGELUARAN' ? formatCurrency(tx.amount) : '-'}
+                        </td>
+                        <td className="py-3 px-4 text-right font-bold text-cetiya-blue-dark whitespace-nowrap">
+                          {formatCurrency(tx.runningBalance)}
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="p-4 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 print:hidden">
-                <div>
-                  Halaman <span className="font-semibold text-foreground">{safeCurrentPage}</span> dari{' '}
-                  <span className="font-semibold text-foreground">{totalPages}</span>
+            {/* Responsive Pagination Bar */}
+            <div className="p-3.5 sm:p-4 border-t border-border-subtle bg-surface flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-foreground/75 print:hidden">
+              <div className="text-xs text-foreground/70 text-center sm:text-left">
+                {runningBalanceTransactions.length === 0 ? (
+                  <span>0 baris</span>
+                ) : (
+                  <span>
+                    Menampilkan{' '}
+                    <strong className="text-foreground font-semibold">
+                      {(safeCurrentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(safeCurrentPage * ITEMS_PER_PAGE, runningBalanceTransactions.length)}
+                    </strong>{' '}
+                    dari{' '}
+                    <strong className="text-foreground font-semibold">{runningBalanceTransactions.length}</strong>{' '}
+                    baris pembukuan
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeCurrentPage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg border border-border-subtle bg-surface hover:bg-surface-muted text-foreground/80 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shadow-2xs"
+                  title="Halaman Sebelumnya"
+                  aria-label="Halaman Sebelumnya"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center gap-1 max-w-[200px] sm:max-w-none overflow-x-auto py-0.5">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg text-xs font-semibold shrink-0 transition-all cursor-pointer ${
+                        pageNum === safeCurrentPage
+                          ? 'bg-cetiya-blue text-white shadow-xs'
+                          : 'text-foreground/70 hover:bg-surface-muted'
+                      }`}
+                      aria-label={`Halaman ${pageNum}`}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={safeCurrentPage === 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg border border-border-subtle hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={safeCurrentPage === totalPages}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg border border-border-subtle hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={safeCurrentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg border border-border-subtle bg-surface hover:bg-surface-muted text-foreground/80 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shadow-2xs"
+                  title="Halaman Selanjutnya"
+                  aria-label="Halaman Selanjutnya"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
-            )}
+            </div>
           </>
         )}
       </div>

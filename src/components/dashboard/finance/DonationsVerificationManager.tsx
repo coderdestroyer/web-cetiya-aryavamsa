@@ -275,6 +275,7 @@ export function DonationsVerificationManager({
               <table className="w-full text-left text-xs font-sans">
                 <thead className="bg-surface-muted/50 border-b border-border-subtle text-foreground/70 uppercase font-semibold text-[11px] tracking-wider">
                   <tr>
+                    <th className="py-3 px-3 w-12 text-center">No</th>
                     <th className="py-3 px-4">Ref & Tanggal</th>
                     <th className="py-3 px-4">Donatur</th>
                     <th className="py-3 px-4">Program & Rekening</th>
@@ -285,7 +286,8 @@ export function DonationsVerificationManager({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-subtle">
-                  {paginatedDonations.map((item) => {
+                  {paginatedDonations.map((item, index) => {
+                    const rowNumber = (safeCurrentPage - 1) * ITEMS_PER_PAGE + index + 1
                     const badge = getStatusBadge(item.status)
                     const IconComponent = badge.icon
 
@@ -294,6 +296,11 @@ export function DonationsVerificationManager({
                         key={item.id}
                         className="hover:bg-surface-muted/30 transition-colors"
                       >
+                        {/* No Urut */}
+                        <td className="py-3.5 px-3 text-center text-zinc-400 font-mono text-[11px]">
+                          {rowNumber}
+                        </td>
+
                         {/* Ref & Tanggal */}
                         <td className="py-3.5 px-4">
                           <span className="font-mono font-semibold text-xs text-cetiya-blue-dark block">
@@ -502,47 +509,67 @@ export function DonationsVerificationManager({
               })}
             </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="p-4 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-                <div>
-                  Menampilkan{' '}
-                  <span className="font-semibold text-foreground">
-                    {(safeCurrentPage - 1) * ITEMS_PER_PAGE + 1}
-                  </span>{' '}
-                  sampai{' '}
-                  <span className="font-semibold text-foreground">
-                    {Math.min(safeCurrentPage * ITEMS_PER_PAGE, filteredDonations.length)}
-                  </span>{' '}
-                  dari <span className="font-semibold text-foreground">{filteredDonations.length}</span>{' '}
-                  donasi
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={safeCurrentPage === 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="p-1.5 rounded-lg border border-border-subtle hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-
-                  <div className="px-3 py-1 rounded-lg bg-surface-muted font-semibold text-foreground">
-                    {safeCurrentPage} / {totalPages}
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={safeCurrentPage === totalPages}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="p-1.5 rounded-lg border border-border-subtle hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+            {/* ============================================================================== */}
+            {/* Responsive Pagination Bar */}
+            {/* ============================================================================== */}
+            <div className="p-3.5 sm:p-4 border-t border-border-subtle bg-surface flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-foreground/75">
+              <div className="text-xs text-foreground/70 text-center sm:text-left">
+                {filteredDonations.length === 0 ? (
+                  <span>0 donasi</span>
+                ) : (
+                  <span>
+                    Menampilkan{' '}
+                    <strong className="text-foreground font-semibold">
+                      {(safeCurrentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(safeCurrentPage * ITEMS_PER_PAGE, filteredDonations.length)}
+                    </strong>{' '}
+                    dari{' '}
+                    <strong className="text-foreground font-semibold">{filteredDonations.length}</strong>{' '}
+                    donasi
+                  </span>
+                )}
               </div>
-            )}
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeCurrentPage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg border border-border-subtle bg-surface hover:bg-surface-muted text-foreground/80 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shadow-2xs"
+                  title="Halaman Sebelumnya"
+                  aria-label="Halaman Sebelumnya"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center gap-1 max-w-[200px] sm:max-w-none overflow-x-auto py-0.5">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg text-xs font-semibold shrink-0 transition-all cursor-pointer ${
+                        pageNum === safeCurrentPage
+                          ? 'bg-cetiya-blue text-white shadow-xs'
+                          : 'text-foreground/70 hover:bg-surface-muted'
+                      }`}
+                      aria-label={`Halaman ${pageNum}`}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={safeCurrentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg border border-border-subtle bg-surface hover:bg-surface-muted text-foreground/80 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shadow-2xs"
+                  title="Halaman Selanjutnya"
+                  aria-label="Halaman Selanjutnya"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </>
         )}
       </div>
