@@ -285,7 +285,7 @@ export function FinanceOverview({ stats, userRole, userName }: FinanceOverviewPr
                       <span className="font-semibold text-xs text-foreground truncate">
                         {d.donor_name}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 font-mono">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-aryavamsa-gold-pale text-buddha-bronze border border-aryavamsa-gold/30 font-mono text-[11px] font-bold tracking-wide shadow-2xs">
                         {d.reference_number}
                       </span>
                     </div>
@@ -367,7 +367,7 @@ export function FinanceOverview({ stats, userRole, userName }: FinanceOverviewPr
                     >
                       {tx.type === 'PEMASUKAN' ? '+' : '-'} {formatCurrency(tx.amount)}
                     </span>
-                    <span className="text-[10px] font-mono text-zinc-400 block">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[10px] font-mono font-medium text-foreground/75 mt-0.5">
                       {tx.transaction_number}
                     </span>
                   </div>
