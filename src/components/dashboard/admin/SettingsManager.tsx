@@ -290,60 +290,69 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
         </div>
       </div>
 
-      {/* Feature Toggles Card: Module Donasi Online */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-surface to-surface-muted/40 border border-border-subtle shadow-xs">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border transition-colors ${
-                isDonationEnabled
-                  ? 'bg-aryavamsa-gold-pale text-buddha-bronze border-aryavamsa-gold/40'
-                  : 'bg-zinc-100 text-zinc-400 border-zinc-200'
-              }`}
-            >
-              <Heart className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h3 className="font-serif font-bold text-base text-cetiya-blue-dark">
-                  Fitur Penyaluran Dana Paramita (Donasi Online)
-                </h3>
+      {/* Feature Control Banner: Donasi Online (Minimalist & Clean) */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-border-subtle shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div
+            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+              isDonationEnabled
+                ? 'bg-aryavamsa-gold-pale text-buddha-bronze border-aryavamsa-gold/30'
+                : 'bg-surface-muted text-foreground/40 border-border-subtle'
+            }`}
+          >
+            <Heart className="w-4 h-4" />
+          </div>
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex items-center gap-2">
+              <span className="font-serif font-bold text-sm text-cetiya-blue-dark">
+                Penyaluran Donasi Online
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
+                  isDonationEnabled
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-surface-muted text-foreground/60 border-border-subtle'
+                }`}
+              >
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                    isDonationEnabled
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isDonationEnabled ? 'bg-emerald-500' : 'bg-zinc-400'
                   }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isDonationEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'
-                    }`}
-                  />
-                  <span>{isDonationEnabled ? 'SEDANG AKTIF' : 'NONAKTIF'}</span>
-                </span>
-              </div>
-              <p className="text-xs text-foreground/75 leading-relaxed max-w-2xl">
-                Bila dinonaktifkan, section donasi di landing page, menu Program Dana di navbar, dan tautan donasi di footer akan otomatis disembunyikan. Jika umat mengakses URL <code>/donasi</code> secara langsung, sistem akan menampilkan pemberitahuan santun dan nomor kontak sekretariat.
-              </p>
+                />
+                <span>{isDonationEnabled ? 'Aktif' : 'Nonaktif'}</span>
+              </span>
             </div>
+            <p className="text-xs text-foreground/65 truncate max-w-lg">
+              {isDonationEnabled
+                ? 'Halaman donasi, section landing page, dan tautan navbar dapat diakses publik.'
+                : 'Fitur disembunyikan santun dari publik. Akses URL diarahkan ke kontak sekretariat.'}
+            </p>
           </div>
+        </div>
 
-          <div className="shrink-0 self-end sm:self-center">
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => handleToggleDonation(!isDonationEnabled)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed ${
-                isDonationEnabled
-                  ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/20'
+        {/* Minimalist Switch Toggle */}
+        <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+          <span className="text-xs text-foreground/70 font-medium hidden sm:inline">
+            {isDonationEnabled ? 'Nonaktifkan' : 'Aktifkan'}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDonationEnabled}
+            disabled={isPending}
+            onClick={() => handleToggleDonation(!isDonationEnabled)}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-aryavamsa-gold/30 disabled:opacity-50 disabled:cursor-not-allowed ${
+              isDonationEnabled ? 'bg-emerald-600' : 'bg-zinc-300 dark:bg-zinc-700'
+            }`}
+            title={isDonationEnabled ? 'Klik untuk menonaktifkan fitur donasi' : 'Klik untuk mengaktifkan fitur donasi'}
+          >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+                isDonationEnabled ? 'translate-x-5' : 'translate-x-0'
               }`}
-            >
-              <Power className="w-4 h-4" />
-              <span>{isDonationEnabled ? 'Nonaktifkan Fitur' : 'Aktifkan Fitur'}</span>
-            </button>
-          </div>
+            />
+          </button>
         </div>
       </div>
 
