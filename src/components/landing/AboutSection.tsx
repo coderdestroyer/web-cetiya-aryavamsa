@@ -108,7 +108,7 @@ export function AboutSection() {
                 Kunjungi Dhammasala Kami
               </h4>
               <p className="font-sans text-xs text-foreground/75 mt-1 mb-4 leading-relaxed">
-                Jl. Aryavamsa No. 8, Cetiya Dhammasala. Buka setiap hari untuk kunjungan ibadah dan doa persembahan.
+                Jln Bz. Hamid, Gg. Rapi Blok D8-9, Titi Kuning, Kec. Medan Johor, Kota Medan. Buka setiap hari untuk kunjungan ibadah dan doa persembahan.
               </p>
               <Link
                 href="#kegiatan"

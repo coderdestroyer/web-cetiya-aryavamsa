@@ -282,10 +282,6 @@ export async function Footer() {
           <p>
             &copy; 2026 {templeName}. Seluruh hak cipta dilindungi undang-undang.
           </p>
-          <div className="flex items-center gap-1.5 text-buddha-bronze/80">
-            <span>Dikelola dengan cinta kasih & integritas</span>
-            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-          </div>
         </div>
       </div>
     </footer>
