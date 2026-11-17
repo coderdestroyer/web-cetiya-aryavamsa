@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/Footer'
 import { getPublicCampaigns, getPublicPaymentMethods, isDonationFeatureEnabled } from '@/lib/public/actions'
 import { PublicPaymentMethodsList } from '@/components/donation/PublicPaymentMethodsList'
 import { DonationClosedNotice } from '@/components/donation/DonationClosedNotice'
+import { EmptyState } from '@/components/ui/EmptyState'
 import {
   Heart,
   ShieldCheck,
@@ -105,87 +106,97 @@ export default async function DonasiPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {campaigns.map((camp) => {
-              const hasTarget = camp.target_amount && camp.target_amount > 0
-              const percent = hasTarget
-                ? Math.min(100, Math.round((camp.current_amount / (camp.target_amount || 1)) * 100))
-                : 100
+          {campaigns.length === 0 ? (
+            <div className="mb-14">
+              <EmptyState
+                icon={Heart}
+                title="Belum Ada Program Donasi Khusus"
+                description="Saat ini belum ada penggalangan program kebajikan khusus yang dibuka. Namun Anda tetap dapat menyalurkan dana kebajikan umum / operasional cetiya melalui rekening resmi yang tertera di bawah ini."
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-14">
+              {campaigns.map((camp) => {
+                const hasTarget = camp.target_amount && camp.target_amount > 0
+                const percent = hasTarget
+                  ? Math.min(100, Math.round((camp.current_amount / (camp.target_amount || 1)) * 100))
+                  : 100
 
-              return (
-                <div
-                  key={camp.id}
-                  className="flex flex-col rounded-2xl border border-border-subtle bg-surface overflow-hidden shadow-xs hover:shadow-xl hover:border-aryavamsa-gold/60 transition-all duration-300"
-                >
-                  {/* Image Frame */}
-                  <div className="relative aspect-[16/9] w-full bg-surface-muted border-b border-border-subtle">
-                    <Image
-                      src={camp.image_url || '/images/dana_paramita.jpg'}
-                      alt={camp.title}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface/95 backdrop-blur-md text-buddha-bronze border border-aryavamsa-gold/30 shadow-2xs">
-                      {camp.category || 'Program Dana'}
-                    </span>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between space-y-4">
-                    <div className="space-y-2">
-                      <h3 className="font-serif text-lg font-bold text-cetiya-blue-dark line-clamp-1">
-                        {camp.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-foreground/75 line-clamp-2 leading-relaxed">
-                        {camp.description || 'Penyaluran dana kebajikan untuk mendukung kelestarian cetiya.'}
-                      </p>
+                return (
+                  <div
+                    key={camp.id}
+                    className="flex flex-col rounded-2xl border border-border-subtle bg-surface overflow-hidden shadow-xs hover:shadow-xl hover:border-aryavamsa-gold/60 transition-all duration-300"
+                  >
+                    {/* Image Frame */}
+                    <div className="relative aspect-[16/9] w-full bg-surface-muted border-b border-border-subtle">
+                      <Image
+                        src={camp.image_url || '/images/dana_paramita.jpg'}
+                        alt={camp.title}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface/95 backdrop-blur-md text-buddha-bronze border border-aryavamsa-gold/30 shadow-2xs">
+                        {camp.category || 'Program Dana'}
+                      </span>
                     </div>
 
-                    {/* Progress Bar & Amount */}
-                    <div className="space-y-2.5 pt-3 border-t border-border-subtle">
-                      <div className="flex justify-between items-center text-xs">
-                        <span className="text-foreground/70">Dana Terverifikasi</span>
-                        <span className="font-bold text-aryavamsa-gold-dark">
-                          {formatCurrency(camp.current_amount)}
-                        </span>
+                    {/* Content */}
+                    <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between space-y-4">
+                      <div className="space-y-2">
+                        <h3 className="font-serif text-lg font-bold text-cetiya-blue-dark line-clamp-1">
+                          {camp.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-foreground/75 line-clamp-2 leading-relaxed">
+                          {camp.description || 'Penyaluran dana kebajikan untuk mendukung kelestarian cetiya.'}
+                        </p>
                       </div>
 
-                      {hasTarget ? (
-                        <>
-                          <div className="w-full bg-surface-muted h-2.5 rounded-full overflow-hidden p-0.5 border border-border-subtle">
-                            <div
-                              className="bg-aryavamsa-gold h-full rounded-full transition-all duration-700 ease-out"
-                              style={{ width: `${percent}%` }}
-                            />
-                          </div>
-
-                          <div className="flex justify-between items-center text-[11px] text-foreground/60">
-                            <span className="font-medium text-emerald-700">{percent}% tercapai</span>
-                            <span>Target: {formatCurrency(camp.target_amount!)}</span>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="text-[11px] text-foreground/60 flex items-center justify-between">
-                          <span className="text-emerald-700 font-medium">Program Berkelanjutan</span>
-                          <span>Terbuka Umum</span>
+                      {/* Progress Bar & Amount */}
+                      <div className="space-y-2.5 pt-3 border-t border-border-subtle">
+                        <div className="flex justify-between items-center text-xs">
+                          <span className="text-foreground/70">Dana Terverifikasi</span>
+                          <span className="font-bold text-aryavamsa-gold-dark">
+                            {formatCurrency(camp.current_amount)}
+                          </span>
                         </div>
-                      )}
-                    </div>
 
-                    {/* Detail CTA */}
-                    <Link
-                      href={`/donasi/${camp.slug}`}
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold rounded-xl bg-surface-muted hover:bg-cetiya-blue hover:text-white text-cetiya-blue border border-border-subtle transition-all duration-200 shadow-2xs group-hover:border-cetiya-blue/40"
-                    >
-                      <span>Lihat Rincian & Salurkan Dana</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                        {hasTarget ? (
+                          <>
+                            <div className="w-full bg-surface-muted h-2.5 rounded-full overflow-hidden p-0.5 border border-border-subtle">
+                              <div
+                                className="bg-aryavamsa-gold h-full rounded-full transition-all duration-700 ease-out"
+                                style={{ width: `${percent}%` }}
+                              />
+                            </div>
+
+                            <div className="flex justify-between items-center text-[11px] text-foreground/60">
+                              <span className="font-medium text-emerald-700">{percent}% tercapai</span>
+                              <span>Target: {formatCurrency(camp.target_amount!)}</span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-[11px] text-foreground/60 flex items-center justify-between">
+                            <span className="text-emerald-700 font-medium">Program Berkelanjutan</span>
+                            <span>Terbuka Umum</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Detail CTA */}
+                      <Link
+                        href={`/donasi/${camp.slug}`}
+                        className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold rounded-xl bg-surface-muted hover:bg-cetiya-blue hover:text-white text-cetiya-blue border border-border-subtle transition-all duration-200 shadow-2xs group-hover:border-cetiya-blue/40"
+                      >
+                        <span>Lihat Rincian & Salurkan Dana</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              )
-            })}
-          </div>
+                )
+              })}
+            </div>
+          )}
 
           {/* Payment Methods Section */}
           <PublicPaymentMethodsList paymentMethods={paymentMethods} />

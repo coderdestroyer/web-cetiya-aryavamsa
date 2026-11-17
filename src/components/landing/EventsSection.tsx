@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Calendar, Clock, MapPin, ArrowRight, Sparkles, UserCheck } from 'lucide-react'
 import type { PublicEventItem } from '@/lib/public/actions'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 interface EventsSectionProps {
   events?: PublicEventItem[]
@@ -55,9 +56,13 @@ export function EventsSection({ events = [] }: EventsSectionProps) {
 
         {/* Events Grid */}
         {items.length === 0 ? (
-          <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-border-subtle bg-surface">
-            <p className="text-sm text-foreground/60">Belum ada kegiatan yang dipublikasikan saat ini.</p>
-          </div>
+          <EmptyState
+            icon={Calendar}
+            title="Belum Ada Agenda Terjadwal"
+            description="Saat ini belum ada jadwal kebaktian atau agenda kegiatan baru yang dipublikasikan. Silakan pantau kembali secara berkala."
+            actionLabel="Hubungi Sekretariat Cetiya"
+            actionHref="#tentang"
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 font-sans">
             {items.map((event) => {

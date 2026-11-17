@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { getPublicEvents, isDonationFeatureEnabled } from '@/lib/public/actions'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Calendar, Clock, MapPin, ArrowRight, Sparkles, UserCheck, ChevronRight } from 'lucide-react'
 
 export const revalidate = 60
@@ -61,16 +62,26 @@ export default async function KegiatanPage() {
 
         {/* Events Listing */}
         <section className="py-12 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 font-sans">
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-border-subtle">
-            <span className="text-sm font-semibold text-foreground/80">
-              Menampilkan {events.length} Agenda Tersedia
-            </span>
-            <span className="text-xs text-foreground/60">
-              Terbuka untuk Umum & Simpatisan
-            </span>
-          </div>
+          {events.length === 0 ? (
+            <EmptyState
+              icon={Calendar}
+              title="Belum Ada Agenda Terjadwal"
+              description="Saat ini belum ada jadwal kegiatan atau puja bakti baru yang dipublikasikan oleh pengurus Cetiya Aryavamsa. Silakan kunjungi kembali nanti."
+              actionLabel="Kembali ke Beranda"
+              actionHref="/"
+            />
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-8 pb-4 border-b border-border-subtle">
+                <span className="text-sm font-semibold text-foreground/80">
+                  Menampilkan {events.length} Agenda Tersedia
+                </span>
+                <span className="text-xs text-foreground/60">
+                  Terbuka untuk Umum & Simpatisan
+                </span>
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {events.map((event) => {
               const formattedDate = formatDate(event.start_date)
               return (
@@ -150,7 +161,9 @@ export default async function KegiatanPage() {
               )
             })}
           </div>
-        </section>
+        </>
+      )}
+    </section>
       </main>
 
       <Footer isDonationEnabled={isDonationEnabled} />

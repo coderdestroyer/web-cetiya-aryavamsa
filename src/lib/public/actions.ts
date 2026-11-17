@@ -102,95 +102,8 @@ export interface PublicPaymentMethodItem {
 }
 
 // ==============================================================================
-// CURATED DEFAULTS (Graceful Fallback if DB table has 0 published entries)
+// CURATED DEFAULTS (Graceful Fallback for Galleries & Payment Methods)
 // ==============================================================================
-
-const DEFAULT_EVENTS: PublicEventItem[] = [
-  {
-    id: 'default-1',
-    title: 'Puja Bakti Umum & Ceramah Dhamma',
-    slug: 'puja-bakti-umum-ceramah-dhamma',
-    category: 'Rutin Mingguan',
-    short_description: 'Pelafalan paritta suci, meditasi bimbingan, serta pembabaran Dhamma mendalam oleh Bhikkhu Sangha / Pandita tamu.',
-    description: 'Puja Bakti Umum Cetiya Aryavamsa diselenggarakan secara rutin setiap hari Minggu pagi untuk menumbuhkan keyakinan (Saddha) dan ketenangan batin. Rangkaian kebaktian meliputi penyalaan lilin dan dupa di hadapan altar Buddha Sakyamuni, pelafalan paritta suci perlindungan, meditasi pernapasan bimbingan (Anapanasati Bhavana), serta ceramah Dhamma interaktif.',
-    cover_image_url: '/images/kegiatan_puja_bakti.jpg',
-    start_date: '2026-11-01T09:00:00Z',
-    end_date: null,
-    time_text: '09:00 - 11:00 WIB',
-    location: 'Dhammasala Utama Cetiya Aryavamsa',
-    status: 'PUBLISHED',
-    author_name: 'Pengurus Cetiya',
-  },
-  {
-    id: 'default-2',
-    title: 'Sekolah Minggu Buddhis (SMB)',
-    slug: 'sekolah-minggu-buddhis-smb',
-    category: 'Pendidikan Anak & Remaja',
-    short_description: 'Penanaman budi pekerti luhur, kisah inspiratif Jataka, pengenalan bahasa Pali dasar, dan lagu-lagu Dhamma ceria.',
-    description: 'Sekolah Minggu Buddhis Aryavamsa membimbing anak-anak usia 5 sampai 17 tahun dalam memahami nilai-nilai moralitas, cinta kasih, bakti kepada orang tua, serta pengenalan dasar meditasi hening dengan metode belajar yang menyenangkan, interaktif, dan penuh sukacita.',
-    cover_image_url: '/images/sekolah_minggu.jpg',
-    start_date: '2026-11-01T09:00:00Z',
-    end_date: null,
-    time_text: '09:00 - 10:30 WIB',
-    location: 'Ruang Kelas Arya Dhamma',
-    status: 'PUBLISHED',
-    author_name: 'Tim Pendidik SMB',
-  },
-  {
-    id: 'default-3',
-    title: 'Latihan Meditasi & Diskusi Sutta',
-    slug: 'latihan-meditasi-diskusi-sutta',
-    category: 'Pengembangan Batin',
-    short_description: 'Praktik Vipassana Bhavana bersama untuk menenangkan batin dan melatih kesadaran penuh (mindfulness) dalam keseharian.',
-    description: 'Kelas meditasi dan telaah ajaran Sang Buddha dikhususkan bagi umat dan simpatisan yang ingin melatih kesadaran diri (Sati), meredakan kegelisahan pikiran, serta mendiskusikan penerapan intisari sutta dalam kehidupan bermasyarakat dan profesional modern.',
-    cover_image_url: '/images/dana_paramita.jpg',
-    start_date: '2026-11-04T19:30:00Z',
-    end_date: null,
-    time_text: '19:30 - 21:00 WIB',
-    location: 'Ruang Meditasi Hening',
-    status: 'PUBLISHED',
-    author_name: 'Pandita Dhamma',
-  },
-]
-
-const DEFAULT_POSTS: PublicPostItem[] = [
-  {
-    id: 'default-p1',
-    title: 'Persiapan Menyambut Rangkaian Hari Suci Trisuci Waisak 2570 TB',
-    slug: 'persiapan-menyambut-rangkaian-hari-suci-trisuci-waisak-2570-tb',
-    summary: 'Panitia Waisak Cetiya Aryavamsa mengundang segenap umat untuk berpartisipasi dalam perayaan puja pelita, pradaksina, dan meditasi detik-detik Waisak.',
-    content: 'Dengan penuh sukacita Dhamma, kami mengumumkan bahwa perayaan Hari Suci Trisuci Waisak tahun ini akan dipusatkan di Dhammasala Utama Cetiya Aryavamsa. Rangkaian acara meliputi penyalaan seribu pelita perdamaian, pembacaan paritta suci semalam suntuk, meditasi menyambut detik-detik purnama siddhi, serta pradaksina mengelilingi altar suci bersama keluarga besar umat Cetiya. Umat diharapkan mengenakan pakaian putih yang sopan dan hadir tepat waktu.',
-    cover_image_url: '/images/cetiya_hero.jpg',
-    category: 'BERITA',
-    published_at: '2026-10-28T08:00:00Z',
-    created_at: '2026-10-28T08:00:00Z',
-    author_name: 'Pengurus Cetiya',
-  },
-  {
-    id: 'default-p2',
-    title: 'Aksi Peduli Kasih: Bakti Sosial & Donor Darah Bersama PMI',
-    slug: 'aksi-peduli-kasih-bakti-sosial-donor-darah-bersama-pmi',
-    summary: 'Wujud nyata praktik cinta kasih (Metta) melalui sumbangsih darah dan pembagian paket sembako bagi masyarakat sekitar cetiya yang membutuhkan.',
-    content: 'Muda-Mudi Cetiya Aryavamsa bekerja sama dengan Palang Merah Indonesia menyelenggarakan kegiatan donor darah dan penyaluran 150 paket sembako cinta kasih. Kebajikan ini merupakan wujud pengamalan ajaran luhur Sang Buddha untuk menebarkan welas asih tanpa memandang perbedaan golongan dan suku.',
-    cover_image_url: '/images/kegiatan_puja_bakti.jpg',
-    category: 'BERITA',
-    published_at: '2026-10-20T09:00:00Z',
-    created_at: '2026-10-20T09:00:00Z',
-    author_name: 'Muda-Mudi Aryavamsa',
-  },
-  {
-    id: 'default-p3',
-    title: 'Pembukaan Pendaftaran Kelas Bimbingan Meditasi Sadar Batin Pemula',
-    slug: 'pembukaan-pendaftaran-kelas-bimbingan-meditasi-sadar-batin-pemula',
-    summary: 'Program pembimbingan intensif 4 sesi untuk melatih teknik dasar Anapanasati dan relaksasi pikiran dalam menghadapi stres kehidupan sehari-hari.',
-    content: 'Cetiya Aryavamsa membuka pendaftaran kelas bimbingan meditasi bagi pemula. Program ini terdiri dari 4 kali pertemuan setiap hari Rabu malam, dibimbing langsung oleh pengajar meditasi berpengalaman. Peserta akan mempelajari postur tubuh yang benar, teknik mengamati napas, serta mengikis ketegangan pikiran.',
-    cover_image_url: '/images/dana_paramita.jpg',
-    category: 'PENGUMUMAN',
-    published_at: '2026-10-15T10:00:00Z',
-    created_at: '2026-10-15T10:00:00Z',
-    author_name: 'Pandita Dhamma',
-  },
-]
 
 const DEFAULT_GALLERIES: PublicGalleryItem[] = [
   {
@@ -245,51 +158,6 @@ const DEFAULT_GALLERIES: PublicGalleryItem[] = [
       { id: 'img-5', image_url: '/images/sekolah_minggu.jpg', caption: 'Kegiatan Kreatif Anak Sekolah Minggu', display_order: 0 },
     ],
     images_count: 1,
-  },
-]
-
-const DEFAULT_CAMPAIGNS: PublicCampaignItem[] = [
-  {
-    id: 'default-c1',
-    title: 'Dana Operasional & Pelita Altar Cetiya',
-    slug: 'dana-operasional-pelita-altar-cetiya',
-    category: 'Rutin Bulanan',
-    description: 'Pemeliharaan kebersihan dhammasala, penyediaan lilin pelita, dupa harum, bunga segar altar, serta utilitas sarana ibadah.',
-    image_url: '/images/cetiya_hero.jpg',
-    target_amount: 15000000,
-    current_amount: 11250000,
-    start_date: '2026-10-01',
-    end_date: null,
-    is_active: true,
-    percent: 75,
-  },
-  {
-    id: 'default-c2',
-    title: 'Dana Jubah & Sangha Dana Suci',
-    slug: 'dana-jubah-sangha-dana-suci',
-    category: 'Pemberian Luhur',
-    description: 'Penyediaan jubah suci, obat-obatan, dan empat kebutuhan pokok bagi Bhikkhu Sangha dalam memelihara kelestarian Dhamma.',
-    image_url: '/images/dana_paramita.jpg',
-    target_amount: 25000000,
-    current_amount: 18400000,
-    start_date: '2026-10-01',
-    end_date: null,
-    is_active: true,
-    percent: 74,
-  },
-  {
-    id: 'default-c3',
-    title: 'Dana Pendidikan Sekolah Minggu Buddhis',
-    slug: 'dana-pendidikan-sekolah-minggu-buddhis',
-    category: 'Edukasi Moralitas',
-    description: 'Pengadaan modul Dhamma bergambar, buku cerita kebajikan, sarana belajar interaktif, dan apresiasi kebajikan anak-anak.',
-    image_url: '/images/sekolah_minggu.jpg',
-    target_amount: 8000000,
-    current_amount: 5600000,
-    start_date: '2026-10-01',
-    end_date: null,
-    is_active: true,
-    percent: 70,
   },
 ]
 
@@ -353,7 +221,7 @@ export async function getPublicEvents(limit?: number): Promise<PublicEventItem[]
     const { data: rows, error } = await query
 
     if (error || !rows || rows.length === 0) {
-      return limit ? DEFAULT_EVENTS.slice(0, limit) : DEFAULT_EVENTS
+      return []
     }
 
     return rows.map((r: any) => ({
@@ -373,7 +241,7 @@ export async function getPublicEvents(limit?: number): Promise<PublicEventItem[]
     }))
   } catch (err) {
     console.error('Error in getPublicEvents:', err)
-    return limit ? DEFAULT_EVENTS.slice(0, limit) : DEFAULT_EVENTS
+    return []
   }
 }
 
@@ -467,12 +335,10 @@ export async function getPublicEventBySlug(slug: string): Promise<PublicEventIte
       }
     }
 
-    // Fallback to default
-    const fallback = DEFAULT_EVENTS.find((e) => e.slug === slug)
-    return fallback || null
+    return null
   } catch (err) {
     console.error('Error in getPublicEventBySlug:', err)
-    return DEFAULT_EVENTS.find((e) => e.slug === slug) || null
+    return null
   }
 }
 
@@ -511,7 +377,7 @@ export async function getPublicPosts(limit?: number, category?: string): Promise
     const { data: rows, error } = await query
 
     if (error || !rows || rows.length === 0) {
-      return limit ? DEFAULT_POSTS.slice(0, limit) : DEFAULT_POSTS
+      return []
     }
 
     return rows.map((r: any) => ({
@@ -528,7 +394,7 @@ export async function getPublicPosts(limit?: number, category?: string): Promise
     }))
   } catch (err) {
     console.error('Error in getPublicPosts:', err)
-    return limit ? DEFAULT_POSTS.slice(0, limit) : DEFAULT_POSTS
+    return []
   }
 }
 
@@ -572,10 +438,10 @@ export async function getPublicPostBySlug(slug: string): Promise<PublicPostItem 
       }
     }
 
-    return DEFAULT_POSTS.find((p) => p.slug === slug) || null
+    return null
   } catch (err) {
     console.error('Error in getPublicPostBySlug:', err)
-    return DEFAULT_POSTS.find((p) => p.slug === slug) || null
+    return null
   }
 }
 
@@ -658,7 +524,7 @@ export async function getPublicCampaigns(limit?: number): Promise<PublicCampaign
     const { data: rows, error } = await query
 
     if (error || !rows || rows.length === 0) {
-      return limit ? DEFAULT_CAMPAIGNS.slice(0, limit) : DEFAULT_CAMPAIGNS
+      return []
     }
 
     return rows.map((r: any) => {
@@ -683,7 +549,7 @@ export async function getPublicCampaigns(limit?: number): Promise<PublicCampaign
     })
   } catch (err) {
     console.error('Error in getPublicCampaigns:', err)
-    return limit ? DEFAULT_CAMPAIGNS.slice(0, limit) : DEFAULT_CAMPAIGNS
+    return []
   }
 }
 
@@ -722,10 +588,10 @@ export async function getPublicCampaignBySlug(slug: string): Promise<PublicCampa
       }
     }
 
-    return DEFAULT_CAMPAIGNS.find((c) => c.slug === slug) || null
+    return null
   } catch (err) {
     console.error('Error in getPublicCampaignBySlug:', err)
-    return DEFAULT_CAMPAIGNS.find((c) => c.slug === slug) || null
+    return null
   }
 }
 

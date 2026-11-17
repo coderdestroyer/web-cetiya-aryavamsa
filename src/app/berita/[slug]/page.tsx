@@ -155,41 +155,43 @@ export default async function BeritaDetailPage({ params }: BeritaDetailPageProps
             </article>
 
             {/* Sidebar (4 cols) */}
-            <aside className="lg:col-span-4 space-y-6">
-              <div className="p-6 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-4">
-                <h3 className="font-serif text-base font-bold text-cetiya-blue-dark flex items-center gap-2">
-                  <Newspaper className="w-4 h-4 text-aryavamsa-gold-dark" />
-                  Warta Lainnya
-                </h3>
+            {related.length > 0 && (
+              <aside className="lg:col-span-4 space-y-6">
+                <div className="p-6 rounded-3xl bg-surface border border-border-subtle shadow-xs space-y-4">
+                  <h3 className="font-serif text-base font-bold text-cetiya-blue-dark flex items-center gap-2">
+                    <Newspaper className="w-4 h-4 text-aryavamsa-gold-dark" />
+                    Warta Lainnya
+                  </h3>
 
-                <div className="space-y-4">
-                  {related.map((item) => (
-                    <Link
-                      key={item.id}
-                      href={`/berita/${item.slug}`}
-                      className="group flex gap-3 p-2.5 rounded-xl hover:bg-surface-muted transition-colors border border-transparent hover:border-border-subtle"
-                    >
-                      <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-muted border border-border-subtle">
-                        <Image
-                          src={item.cover_image_url || '/images/cetiya_hero.jpg'}
-                          alt={item.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <span className="text-[10px] font-semibold text-buddha-bronze uppercase">
-                          {item.category}
-                        </span>
-                        <h4 className="text-xs font-bold text-cetiya-blue-dark group-hover:text-aryavamsa-gold-dark line-clamp-2">
-                          {item.title}
-                        </h4>
-                      </div>
-                    </Link>
-                  ))}
+                  <div className="space-y-4">
+                    {related.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={`/berita/${item.slug}`}
+                        className="group flex gap-3 p-2.5 rounded-xl hover:bg-surface-muted transition-colors border border-transparent hover:border-border-subtle"
+                      >
+                        <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-muted border border-border-subtle">
+                          <Image
+                            src={item.cover_image_url || '/images/cetiya_hero.jpg'}
+                            alt={item.title}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <span className="text-[10px] font-semibold text-buddha-bronze uppercase">
+                            {item.category}
+                          </span>
+                          <h4 className="text-xs font-bold text-cetiya-blue-dark group-hover:text-aryavamsa-gold-dark line-clamp-2">
+                            {item.title}
+                          </h4>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </aside>
+              </aside>
+            )}
 
           </div>
         </section>
