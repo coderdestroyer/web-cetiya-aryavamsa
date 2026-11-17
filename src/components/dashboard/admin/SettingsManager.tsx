@@ -3,6 +3,7 @@
 import { useState, useTransition, useMemo } from 'react'
 import type { WebsiteSettingItem } from '@/lib/settings/constants'
 import {
+  saveWebsiteSettingAction,
   saveMultipleWebsiteSettingsAction,
   deleteWebsiteSettingAction,
 } from '@/lib/admin/actions'
@@ -33,6 +34,8 @@ import {
   Copy,
   Save,
   Sparkles,
+  Heart,
+  Power,
 } from 'lucide-react'
 
 interface SettingsManagerProps {
@@ -109,6 +112,46 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
     }))
     toast.success(`Pengaturan "${saved.key}" berhasil disimpan.`)
   }
+
+  // Handle Toggle Donation Feature
+  const handleToggleDonation = (newVal: boolean) => {
+    const stringVal = newVal ? 'true' : 'false'
+    const toastId = toast.loading(
+      newVal ? 'Mengaktifkan fitur donasi publik...' : 'Menonaktifkan fitur donasi publik...'
+    )
+
+    startTransition(async () => {
+      try {
+        const res = await saveWebsiteSettingAction({
+          key: 'feature_donation_enabled',
+          value: stringVal,
+          category: 'general',
+          description: 'Status aktif/nonaktif fitur dan halaman donasi online publik (true/false)',
+        })
+
+        if (res.success && res.setting) {
+          setSettingsMap((prev) => ({
+            ...prev,
+            feature_donation_enabled: res.setting as WebsiteSettingItem,
+          }))
+          toast.success(
+            newVal
+              ? 'Fitur donasi online kini AKTIF. Halaman dan tombol donasi dapat diakses oleh publik.'
+              : 'Fitur donasi online kini DINONAKTIFKAN. Tautan dan section donasi disembunyikan santun dari publik.',
+            { id: toastId }
+          )
+        } else {
+          toast.error(res.message, { id: toastId })
+        }
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : 'Gagal memperbarui status fitur donasi.'
+        toast.error(errMsg, { id: toastId })
+      }
+    })
+  }
+
+  const isDonationEnabled =
+    String(settingsMap.feature_donation_enabled?.value ?? 'true').toLowerCase() !== 'false'
 
   // Handle Delete Setting
   const handleConfirmDelete = () => {
@@ -244,6 +287,63 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
           <p className="text-[11px] text-zinc-500">
             Terhubung langsung ke footer publik
           </p>
+        </div>
+      </div>
+
+      {/* Feature Toggles Card: Module Donasi Online */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-surface to-surface-muted/40 border border-border-subtle shadow-xs">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border transition-colors ${
+                isDonationEnabled
+                  ? 'bg-aryavamsa-gold-pale text-buddha-bronze border-aryavamsa-gold/40'
+                  : 'bg-zinc-100 text-zinc-400 border-zinc-200'
+              }`}
+            >
+              <Heart className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <h3 className="font-serif font-bold text-base text-cetiya-blue-dark">
+                  Fitur Penyaluran Dana Paramita (Donasi Online)
+                </h3>
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                    isDonationEnabled
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isDonationEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'
+                    }`}
+                  />
+                  <span>{isDonationEnabled ? 'SEDANG AKTIF' : 'NONAKTIF'}</span>
+                </span>
+              </div>
+              <p className="text-xs text-foreground/75 leading-relaxed max-w-2xl">
+                Bila dinonaktifkan, section donasi di landing page, menu Program Dana di navbar, dan tautan donasi di footer akan otomatis disembunyikan. Jika umat mengakses URL <code>/donasi</code> secara langsung, sistem akan menampilkan pemberitahuan santun dan nomor kontak sekretariat.
+              </p>
+            </div>
+          </div>
+
+          <div className="shrink-0 self-end sm:self-center">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleToggleDonation(!isDonationEnabled)}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed ${
+                isDonationEnabled
+                  ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/20'
+              }`}
+            >
+              <Power className="w-4 h-4" />
+              <span>{isDonationEnabled ? 'Nonaktifkan Fitur' : 'Aktifkan Fitur'}</span>
+            </button>
+          </div>
         </div>
       </div>
 

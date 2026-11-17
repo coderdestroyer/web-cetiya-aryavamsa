@@ -34,6 +34,7 @@ import { QrCodeModal } from '@/components/donation/QrCodeModal'
 interface UserDonationsManagerProps {
   initialDonations: UserDonationItem[]
   stats: UserDonationStats
+  isDonationEnabled?: boolean
 }
 
 const ITEMS_PER_PAGE = 10
@@ -61,7 +62,7 @@ function formatDateTimeIndo(dateStr: string) {
   }
 }
 
-export function UserDonationsManager({ initialDonations, stats }: UserDonationsManagerProps) {
+export function UserDonationsManager({ initialDonations, stats, isDonationEnabled = true }: UserDonationsManagerProps) {
   const [donations] = useState<UserDonationItem[]>(initialDonations)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'ALL' | DonationStatus>('ALL')
@@ -161,13 +162,15 @@ export function UserDonationsManager({ initialDonations, stats }: UserDonationsM
           </p>
         </div>
 
-        <Link
-          href="/donasi"
-          className="inline-flex items-center justify-center gap-2 px-4.5 py-2.5 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-xs font-semibold shadow-sm transition-all shrink-0 cursor-pointer active:scale-98"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>Salurkan Donasi Baru</span>
-        </Link>
+        {isDonationEnabled && (
+          <Link
+            href="/donasi"
+            className="inline-flex items-center justify-center gap-2 px-4.5 py-2.5 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-xs font-semibold shadow-sm transition-all shrink-0 cursor-pointer active:scale-98"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Salurkan Donasi Baru</span>
+          </Link>
+        )}
       </div>
 
       {/* 2. Stats Metric Cards */}
@@ -294,15 +297,17 @@ export function UserDonationsManager({ initialDonations, stats }: UserDonationsM
                   : 'Mari salurkan dana kebajikan Anda demi kelestarian Buddhasasana dan pemeliharaan dhammasala Cetiya.'}
               </p>
             </div>
-            <div className="pt-2">
-              <Link
-                href="/donasi"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-xs font-semibold transition-all shadow-xs"
-              >
-                <span>Lihat Program Donasi Tersedia</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+            {isDonationEnabled && (
+              <div className="pt-2">
+                <Link
+                  href="/donasi"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-xs font-semibold transition-all shadow-xs"
+                >
+                  <span>Lihat Program Donasi Tersedia</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
         ) : (
           <>

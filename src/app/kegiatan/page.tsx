@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { getPublicEvents } from '@/lib/public/actions'
+import { getPublicEvents, isDonationFeatureEnabled } from '@/lib/public/actions'
 import { Calendar, Clock, MapPin, ArrowRight, Sparkles, UserCheck, ChevronRight } from 'lucide-react'
 
 export const revalidate = 60
@@ -22,11 +22,12 @@ function formatDate(dateStr: string) {
 }
 
 export default async function KegiatanPage() {
+  const isDonationEnabled = await isDonationFeatureEnabled()
   const events = await getPublicEvents()
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar />
+      <Navbar isDonationEnabled={isDonationEnabled} />
 
       <main className="flex-1">
         {/* Page Header */}
@@ -152,7 +153,7 @@ export default async function KegiatanPage() {
         </section>
       </main>
 
-      <Footer />
+      <Footer isDonationEnabled={isDonationEnabled} />
     </div>
   )
 }

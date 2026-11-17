@@ -79,4 +79,10 @@ export const DEFAULT_WEBSITE_SETTINGS: Record<string, WebsiteSettingItem> = {
     category: 'contact',
     description: 'Tautan Google Maps lokasi Cetiya',
   },
+  feature_donation_enabled: {
+    key: 'feature_donation_enabled',
+    value: 'true',
+    category: 'general',
+    description: 'Status aktif/nonaktif fitur dan halaman donasi online publik (true/false)',
+  },
 }

@@ -2,17 +2,18 @@ import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { GalleryGrid } from '@/components/gallery/GalleryGrid'
-import { getPublicGalleries } from '@/lib/public/actions'
+import { getPublicGalleries, isDonationFeatureEnabled } from '@/lib/public/actions'
 import { Images, ChevronRight } from 'lucide-react'
 
 export const revalidate = 60
 
 export default async function GaleriPage() {
+  const isDonationEnabled = await isDonationFeatureEnabled()
   const galleries = await getPublicGalleries()
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar />
+      <Navbar isDonationEnabled={isDonationEnabled} />
 
       <main className="flex-1">
         {/* Header Hero */}
@@ -59,7 +60,7 @@ export default async function GaleriPage() {
         </section>
       </main>
 
-      <Footer />
+      <Footer isDonationEnabled={isDonationEnabled} />
     </div>
   )
 }

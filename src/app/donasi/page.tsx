@@ -2,8 +2,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { getPublicCampaigns, getPublicPaymentMethods } from '@/lib/public/actions'
+import { getPublicCampaigns, getPublicPaymentMethods, isDonationFeatureEnabled } from '@/lib/public/actions'
 import { PublicPaymentMethodsList } from '@/components/donation/PublicPaymentMethodsList'
+import { DonationClosedNotice } from '@/components/donation/DonationClosedNotice'
 import {
   Heart,
   ShieldCheck,
@@ -25,6 +26,11 @@ function formatCurrency(val: number) {
 }
 
 export default async function DonasiPage() {
+  const isEnabled = await isDonationFeatureEnabled()
+  if (!isEnabled) {
+    return <DonationClosedNotice />
+  }
+
   const [campaigns, paymentMethods] = await Promise.all([
     getPublicCampaigns(),
     getPublicPaymentMethods(),

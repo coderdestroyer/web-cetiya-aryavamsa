@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { getPublicPostBySlug, getPublicPosts } from '@/lib/public/actions'
+import { getPublicPostBySlug, getPublicPosts, isDonationFeatureEnabled } from '@/lib/public/actions'
 import {
   Calendar,
   User,
@@ -35,6 +35,7 @@ function formatDate(dateStr: string) {
 }
 
 export default async function BeritaDetailPage({ params }: BeritaDetailPageProps) {
+  const isDonationEnabled = await isDonationFeatureEnabled()
   const { slug } = await params
   const [post, allPosts] = await Promise.all([
     getPublicPostBySlug(slug),
@@ -49,7 +50,7 @@ export default async function BeritaDetailPage({ params }: BeritaDetailPageProps
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar />
+      <Navbar isDonationEnabled={isDonationEnabled} />
 
       <main className="flex-1">
         {/* Breadcrumb Header */}
@@ -194,7 +195,7 @@ export default async function BeritaDetailPage({ params }: BeritaDetailPageProps
         </section>
       </main>
 
-      <Footer />
+      <Footer isDonationEnabled={isDonationEnabled} />
     </div>
   )
 }

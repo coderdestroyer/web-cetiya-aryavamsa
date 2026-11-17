@@ -14,7 +14,11 @@ interface NavbarUser {
   avatarUrl?: string | null
 }
 
-export function Navbar() {
+interface NavbarProps {
+  isDonationEnabled?: boolean
+}
+
+export function Navbar({ isDonationEnabled = true }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [currentUser, setCurrentUser] = useState<NavbarUser | null>(null)
 
@@ -22,7 +26,7 @@ export function Navbar() {
     { label: 'Beranda', href: '/' },
     { label: 'Tentang Cetiya', href: '/#tentang' },
     { label: 'Kegiatan', href: '/kegiatan' },
-    { label: 'Program Dana', href: '/donasi' },
+    ...(isDonationEnabled ? [{ label: 'Program Dana', href: '/donasi' }] : []),
     { label: 'Berita', href: '/berita' },
     { label: 'Galeri', href: '/galeri' },
   ]
@@ -121,13 +125,15 @@ export function Navbar() {
 
         {/* Desktop Action Buttons */}
         <div className="hidden sm:flex items-center gap-3 font-sans">
-          <Link
-            href="/donasi"
-            className="inline-flex items-center gap-1.5 px-4.5 py-2 text-sm font-semibold rounded-full bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white shadow-sm shadow-aryavamsa-gold/25 hover:shadow-md transition-all active:scale-98"
-          >
-            <Heart className="w-4 h-4" />
-            <span>Berdana Sekarang</span>
-          </Link>
+          {isDonationEnabled && (
+            <Link
+              href="/donasi"
+              className="inline-flex items-center gap-1.5 px-4.5 py-2 text-sm font-semibold rounded-full bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white shadow-sm shadow-aryavamsa-gold/25 hover:shadow-md transition-all active:scale-98"
+            >
+              <Heart className="w-4 h-4" />
+              <span>Berdana Sekarang</span>
+            </Link>
+          )}
 
           {currentUser ? (
             /* Logged in: Profile with hover dropdown (Dashboard & Logout) */
@@ -205,13 +211,15 @@ export function Navbar() {
             </Link>
           )}
 
-          <Link
-            href="/donasi"
-            className="inline-flex sm:hidden items-center gap-1 px-3 py-1.5 rounded-full bg-aryavamsa-gold text-white text-xs font-semibold shadow-xs"
-          >
-            <Heart className="w-3.5 h-3.5" />
-            <span>Dana</span>
-          </Link>
+          {isDonationEnabled && (
+            <Link
+              href="/donasi"
+              className="inline-flex sm:hidden items-center gap-1 px-3 py-1.5 rounded-full bg-aryavamsa-gold text-white text-xs font-semibold shadow-xs"
+            >
+              <Heart className="w-3.5 h-3.5" />
+              <span>Dana</span>
+            </Link>
+          )}
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -240,14 +248,16 @@ export function Navbar() {
           </nav>
 
           <div className="pt-3 border-t border-border-subtle flex flex-col gap-2.5">
-            <Link
-              href="/donasi"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-sm font-semibold shadow-sm transition-all"
-            >
-              <Heart className="w-4 h-4" />
-              <span>Salurkan Dana Paramita</span>
-            </Link>
+            {isDonationEnabled && (
+              <Link
+                href="/donasi"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-aryavamsa-gold hover:bg-aryavamsa-gold-dark text-white text-sm font-semibold shadow-sm transition-all"
+              >
+                <Heart className="w-4 h-4" />
+                <span>Salurkan Dana Paramita</span>
+              </Link>
+            )}
 
             {currentUser ? (
               /* User logged in (Mobile view) */

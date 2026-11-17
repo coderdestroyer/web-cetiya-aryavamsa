@@ -1078,6 +1078,8 @@ export async function saveWebsiteSettingAction(payload: {
 
   revalidatePath('/dashboard/admin/pengaturan')
   revalidatePath('/')
+  revalidatePath('/donasi')
+  revalidatePath('/kegiatan')
   revalidatePath('/dashboard')
 
   return {
@@ -1140,6 +1142,8 @@ export async function saveMultipleWebsiteSettingsAction(entries: {
 
   revalidatePath('/dashboard/admin/pengaturan')
   revalidatePath('/')
+  revalidatePath('/donasi')
+  revalidatePath('/kegiatan')
   revalidatePath('/dashboard')
 
   return {

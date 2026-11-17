@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { getPublicEventBySlug, getPublicEvents } from '@/lib/public/actions'
+import { getPublicEventBySlug, getPublicEvents, isDonationFeatureEnabled } from '@/lib/public/actions'
 import {
   Calendar,
   Clock,
@@ -38,6 +38,7 @@ function formatDate(dateStr: string) {
 }
 
 export default async function KegiatanDetailPage({ params }: KegiatanDetailPageProps) {
+  const isDonationEnabled = await isDonationFeatureEnabled()
   const { slug } = await params
   const event = await getPublicEventBySlug(slug)
 
@@ -52,7 +53,7 @@ export default async function KegiatanDetailPage({ params }: KegiatanDetailPageP
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar />
+      <Navbar isDonationEnabled={isDonationEnabled} />
 
       <main className="flex-1">
         {/* Breadcrumb Header */}
@@ -192,8 +193,8 @@ export default async function KegiatanDetailPage({ params }: KegiatanDetailPageP
                   </div>
                 </div>
 
-                {/* Conditional Donation Action Button (Only if linked campaign exists and is active) */}
-                {event.campaign && (
+                {/* Conditional Donation Action Button (Only if linked campaign exists, is active, and donation feature is enabled) */}
+                {isDonationEnabled && event.campaign && (
                   <div className="pt-4 border-t border-border-subtle space-y-2">
                     <span className="block text-[11px] text-foreground/60 font-semibold uppercase tracking-wider">
                       Dukungan Dana Paramita
@@ -250,7 +251,7 @@ export default async function KegiatanDetailPage({ params }: KegiatanDetailPageP
         </section>
       </main>
 
-      <Footer />
+      <Footer isDonationEnabled={isDonationEnabled} />
     </div>
   )
 }

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { getPublicPosts } from '@/lib/public/actions'
+import { getPublicPosts, isDonationFeatureEnabled } from '@/lib/public/actions'
 import { Newspaper, Calendar, ArrowRight, User, ChevronRight } from 'lucide-react'
 
 export const revalidate = 60
@@ -21,11 +21,12 @@ function formatDate(dateStr: string) {
 }
 
 export default async function BeritaPage() {
+  const isDonationEnabled = await isDonationFeatureEnabled()
   const posts = await getPublicPosts()
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar />
+      <Navbar isDonationEnabled={isDonationEnabled} />
 
       <main className="flex-1">
         {/* Header Hero */}
@@ -127,7 +128,7 @@ export default async function BeritaPage() {
         </section>
       </main>
 
-      <Footer />
+      <Footer isDonationEnabled={isDonationEnabled} />
     </div>
   )
 }

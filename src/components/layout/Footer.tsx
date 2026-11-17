@@ -3,8 +3,16 @@ import Link from 'next/link'
 import { MapPin, Phone, Mail, Heart, ExternalLink } from 'lucide-react'
 import { getWebsiteSettingsList } from '@/lib/admin/actions'
 
-export async function Footer() {
+interface FooterProps {
+  isDonationEnabled?: boolean
+}
+
+export async function Footer({ isDonationEnabled }: FooterProps = {}) {
   const settings = await getWebsiteSettingsList()
+  const effectiveDonationEnabled =
+    typeof isDonationEnabled === 'boolean'
+      ? isDonationEnabled
+      : String(settings.feature_donation_enabled?.value ?? 'true').toLowerCase() !== 'false'
 
   const templeName = settings.temple_name?.value || 'Cetiya Aryavamsa'
   const tagline = settings.tagline?.value || 'Wadah Kebajikan & Pembinaan Dhamma'
@@ -168,11 +176,13 @@ export async function Footer() {
                   Jadwal Puja Bakti
                 </Link>
               </li>
-              <li>
-                <Link href="#program-dana" className="text-foreground/75 hover:text-cetiya-blue transition-colors">
-                  Program Dana Paramita
-                </Link>
-              </li>
+              {effectiveDonationEnabled && (
+                <li>
+                  <Link href="#program-dana" className="text-foreground/75 hover:text-cetiya-blue transition-colors">
+                    Program Dana Paramita
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="#berita" className="text-foreground/75 hover:text-cetiya-blue transition-colors">
                   Warta & Berita

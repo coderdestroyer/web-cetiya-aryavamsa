@@ -773,6 +773,14 @@ function isValidUUID(str: string | null | undefined): boolean {
 // 6. PUBLIC DONATION CONFIRMATION SUBMISSION (PRD Section 14 & 15)
 // ==============================================================================
 export async function submitPublicDonationAction(formData: FormData) {
+  const isEnabled = await isDonationFeatureEnabled()
+  if (!isEnabled) {
+    return {
+      success: false,
+      message: 'Fitur donasi online saat ini sedang ditutup sementara oleh pengurus Cetiya Aryavamsa.',
+    }
+  }
+
   const authData = await getCurrentUserWithProfile()
   if (!authData) {
     return {
@@ -888,3 +896,26 @@ export async function submitPublicDonationAction(formData: FormData) {
     referenceNumber,
   }
 }
+
+/**
+ * 7. Check if public donation feature is enabled by admin
+ */
+export async function isDonationFeatureEnabled(): Promise<boolean> {
+  try {
+    const supabase = createPublicClient()
+    const { data, error } = await (supabase as any)
+      .from('website_settings')
+      .select('value')
+      .eq('key', 'feature_donation_enabled')
+      .maybeSingle()
+
+    if (error || !data) {
+      return true // Default active if not configured
+    }
+
+    return String(data.value).toLowerCase() !== 'false'
+  } catch (err) {
+    return true
+  }
+}
+

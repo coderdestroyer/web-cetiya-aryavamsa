@@ -4,11 +4,13 @@ import { notFound } from 'next/navigation'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { DonationSubmissionForm } from '@/components/donation/DonationSubmissionForm'
+import { DonationClosedNotice } from '@/components/donation/DonationClosedNotice'
 import { getCurrentUserWithProfile } from '@/lib/auth/actions'
 import {
   getPublicCampaignBySlug,
   getPublicCampaigns,
   getPublicPaymentMethods,
+  isDonationFeatureEnabled,
 } from '@/lib/public/actions'
 import {
   Heart,
@@ -48,6 +50,11 @@ function formatDate(dateStr: string) {
 }
 
 export default async function DonasiDetailPage({ params }: DonasiDetailPageProps) {
+  const isEnabled = await isDonationFeatureEnabled()
+  if (!isEnabled) {
+    return <DonationClosedNotice />
+  }
+
   const { slug } = await params
   const [campaign, paymentMethods, allCampaigns, authData] = await Promise.all([
     getPublicCampaignBySlug(slug),

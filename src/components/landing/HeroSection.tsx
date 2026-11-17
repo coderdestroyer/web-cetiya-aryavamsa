@@ -2,7 +2,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Calendar, Heart, MapPin, Clock, Sparkles, ChevronRight, ShieldCheck } from 'lucide-react'
 
-export function HeroSection() {
+interface HeroSectionProps {
+  isDonationEnabled?: boolean
+}
+
+export function HeroSection({ isDonationEnabled = true }: HeroSectionProps) {
   return (
     <section id="beranda" className="relative overflow-hidden pt-8 pb-16 md:pt-14 md:pb-24 bg-background">
       {/* Background ambient warm gold & soft light glows */}
@@ -34,24 +38,34 @@ export function HeroSection() {
               Cetiya Aryavamsa hadir sebagai wadah spiritual yang teduh dan ramah untuk pelaksanaan puja bakti, meditasi kesadaran penuh, pendalaman Dhamma, serta ladang penanaman kebajikan bersama.
             </p>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1 font-sans">
-              <Link
-                href="#kegiatan"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-cetiya-blue hover:bg-cetiya-blue-light text-white font-medium text-sm transition-all shadow-sm shadow-cetiya-blue/20 hover:shadow-md active:scale-98"
-              >
-                <Calendar className="w-4 h-4 text-aryavamsa-gold-light" />
-                <span>Jadwal Kebaktian Rutin</span>
-                <ChevronRight className="w-4 h-4 opacity-75" />
-              </Link>
-              <Link
-                href="#program-dana"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-surface hover:bg-surface-muted text-cetiya-blue-dark border border-border-subtle hover:border-aryavamsa-gold font-medium text-sm transition-all shadow-2xs hover:shadow-xs active:scale-98"
-              >
-                <Heart className="w-4 h-4 text-aryavamsa-gold fill-aryavamsa-gold/20" />
-                <span>Program Dana Paramita</span>
-              </Link>
-            </div>
+              {/* CTA Buttons */}
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1 font-sans">
+                <Link
+                  href="#kegiatan"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-cetiya-blue hover:bg-cetiya-blue-light text-white font-medium text-sm transition-all shadow-sm shadow-cetiya-blue/20 hover:shadow-md active:scale-98"
+                >
+                  <Calendar className="w-4 h-4 text-aryavamsa-gold-light" />
+                  <span>Jadwal Kebaktian Rutin</span>
+                  <ChevronRight className="w-4 h-4 opacity-75" />
+                </Link>
+                {isDonationEnabled ? (
+                  <Link
+                    href="#program-dana"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-surface hover:bg-surface-muted text-cetiya-blue-dark border border-border-subtle hover:border-aryavamsa-gold font-medium text-sm transition-all shadow-2xs hover:shadow-xs active:scale-98"
+                  >
+                    <Heart className="w-4 h-4 text-aryavamsa-gold fill-aryavamsa-gold/20" />
+                    <span>Program Dana Paramita</span>
+                  </Link>
+                ) : (
+                  <Link
+                    href="#tentang"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-surface hover:bg-surface-muted text-cetiya-blue-dark border border-border-subtle hover:border-aryavamsa-gold font-medium text-sm transition-all shadow-2xs hover:shadow-xs active:scale-98"
+                  >
+                    <Sparkles className="w-4 h-4 text-aryavamsa-gold-dark" />
+                    <span>Mengenal Cetiya Aryavamsa</span>
+                  </Link>
+                )}
+              </div>
 
             {/* Quick Micro-Info Pills */}
             <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs font-sans text-foreground/75 border-t border-border-subtle">
