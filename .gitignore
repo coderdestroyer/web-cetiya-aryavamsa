@@ -46,4 +46,4 @@ skills
 skills-lock.json
 
 # secret key files
-googleOauthSecret.json
+googleOAuthSecret.json
