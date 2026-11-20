@@ -45,5 +45,8 @@ next-env.d.ts
 skills
 skills-lock.json
 
+# Matt Pacock Skill Integration
+docs
+
 # secret key files
 googleOAuthSecret.json
